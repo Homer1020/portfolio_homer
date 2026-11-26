@@ -40,11 +40,12 @@
 .l-stack {
   margin-top: 5rem;
   list-style: none;
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
 
   figure {
-    padding: 2rem;
+    padding: 2rem 0;
   }
 
   figcaption {
@@ -52,19 +53,8 @@
     font-weight: normal;
   }
 
-  grid-template-columns: repeat(2, 1fr);
-
-  // @media screen and (min-width: 576px) {
-  //   grid-template-columns: repeat(2, 1fr);
-  // }
-
   @media screen and (min-width: 992px) {
-    grid-template-columns: repeat(3, 1fr);
     gap: 3rem;
-  }
-
-  @media screen and (min-width: 1200px) {
-    grid-template-columns: repeat(4, 1fr);
   }
 
   &--group {
@@ -79,9 +69,12 @@
   }
 
   &__item {
+    flex-basis: 105px;
+    flex-shrink: 0;
+
     img {
-      height: 40px;
-      max-width: 60px;
+      height: 30px;
+      max-width: 50px;
       margin-bottom: 1rem;
     }
   }
