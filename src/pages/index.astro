@@ -40,6 +40,7 @@ const hero: HeroContent = {
 const about: AboutContent = {
 	badge: landingData.about?.badge || 'Sobre mi',
 	title: landingData.about?.title || 'Un creador de software limpio, moderno y escalable para la web y móviles.',
+	image: landingData.about?.image || '/assets/img/developer.svg',
 	bodyHtml: landingData.about?.bodyHtml || '<p>Soy un programador web FullStack especializado en el área del FrontEnd. Incursioné en el mundo de la programación a los 16 años de edad y quedé fascinado. Mi capacidad para entender y resolver temas complejos me ayudó a convertirme en un programador competente a día de hoy.</p><p>Soy un experto en la creación de interfaces de usuario intuitivas, adaptables a dispositivos y amigables al SEO. Me destaco por brindar servicios de calidad y poner esmero en mis desarrollos. Soy muy comprometido con mi trabajo y trato de dar un esfuerzo adicional en cada proyecto que emprendo.</p>',
 }
 ---
@@ -61,7 +62,7 @@ const about: AboutContent = {
 	<section class="p-section bg-white l-about" id="sobre-mi">
 		<div class="container">
 			<div class="l-about__media">
-				<img src="/assets/img/developer.svg" alt="">
+				<img src={about.image} alt="">
 			</div>
 			<div class="l-about__info">
 				<p class="badge">{about.badge}</p>

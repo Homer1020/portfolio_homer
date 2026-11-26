@@ -35,6 +35,7 @@ export interface AboutContent {
   badge: string
   title: string
   bodyHtml: string
+  image?: string
 }
 
 export type StackCategory = string

@@ -21,6 +21,8 @@ const defaultSocialLinks: HeroSocialLink[] = [
 	{ label: 'CodePen', url: 'https://codepen.io/homer-moncayo', icon: 'fab fa-codepen' },
 ]
 
+const whatsappUrl: string = landingData.whatsappUrl || 'https://wa.link/hbtnx0'
+
 const hero: HeroContent = {
 	badge: landingData.hero?.badge || 'Hola! yo soy',
 	title: landingData.hero?.title || 'Homer Moncayo',
@@ -34,6 +36,7 @@ const hero: HeroContent = {
 const about: AboutContent = {
 	badge: landingData.about?.badge || 'Sobre mi',
 	title: landingData.about?.title || 'Un creador de software limpio, moderno y escalable para la web y móviles.',
+	image: landingData.about?.image || '',
 	bodyHtml: landingData.about?.bodyHtml || '<p>Soy un programador web FullStack especializado en el área del FrontEnd. Incursioné en el mundo de la programación a los 16 años de edad y quedé fascinado. Mi capacidad para entender y resolver temas complejos me ayudó a convertirme en un programador competente a día de hoy.</p><p>Soy un experto en la creación de interfaces de usuario intuitivas, adaptables a dispositivos y amigables al SEO. Me destaco por brindar servicios de calidad y poner esmero en mis desarrollos. Soy muy comprometido con mi trabajo y trato de dar un esfuerzo adicional en cada proyecto que emprendo.</p>',
 }
 ---
@@ -84,11 +87,25 @@ const about: AboutContent = {
 				<p>Texto de presentación de la sección "Sobre mí".</p>
 			</div>
 			<div class="module-preview">
+				<div class="module-preview__thumb" style={`background-image: url('${about.image || '/assets/img/developer.svg'}')`}></div>
 				<div class="module-preview__info">
 					<strong>{about.title}</strong>
 				</div>
 			</div>
 			<button type="button" class="button button--secondary-o button--sm" id="edit-about-btn">Editar Sobre mí</button>
+		</div>
+
+		<div class="admin-card admin-card--module">
+			<div class="admin-card__header">
+				<h3>WhatsApp</h3>
+				<p>Enlace del botón flotante de WhatsApp.</p>
+			</div>
+			<div class="module-preview">
+				<div class="module-preview__info">
+					<small style="word-break: break-all;">{whatsappUrl}</small>
+				</div>
+			</div>
+			<button type="button" class="button button--secondary-o button--sm" id="edit-whatsapp-btn">Editar enlace</button>
 		</div>
 
 		<div class="admin-card admin-card--module">
@@ -180,6 +197,34 @@ const about: AboutContent = {
 			</button>
 			<h2>Editar Sobre mí</h2>
 			<form id="form-about">
+				<div class="hero-avatar-section">
+					<label class="editor-label">Imagen de la sección</label>
+					<div class="hero-avatar-picker">
+						<div class="about-image-preview" id="about-image-preview" style={`background-image: url('${about.image || '/assets/img/developer.svg'}')`}></div>
+						<div class="hero-avatar-controls">
+							<div class="hero-avatar-actions">
+								<label class="button button--secondary-o button--sm" for="about-image-input" id="about-image-label">
+									<i class="fa-solid fa-cloud-arrow-up"></i>
+									<span>Subir nueva imagen</span>
+								</label>
+								<input type="file" id="about-image-input" accept="image/*" hidden />
+								<button type="button" class="button button--dark-o button--sm" id="about-image-reset" title="Volver a la imagen por defecto">
+									<i class="fa-solid fa-rotate-left"></i>
+									<span>Por defecto</span>
+								</button>
+							</div>
+							<Input
+								type="url"
+								id="about-image-url"
+								label="O ingresa la URL de la imagen directamente"
+								placeholder="https://ejemplo.com/imagen.svg"
+								value={about.image ?? ''}
+							/>
+						</div>
+					</div>
+					<input type="hidden" id="about-image-hidden" value={about.image ?? ''} />
+				</div>
+
 				<Input type="text" id="about-badge" label="Etiqueta" placeholder="Sobre mi" required />
 				<Input type="text" id="about-title" label="Título" placeholder="Un creador de software..." required />
 				<div class="editor-group">
@@ -192,10 +237,26 @@ const about: AboutContent = {
 			</form>
 		</div>
 	</div>
+
+	<!-- Modal Editar WhatsApp -->
+	<div class="admin-modal" id="whatsapp-modal">
+		<div class="admin-modal__content">
+			<button type="button" class="admin-modal__close" id="close-whatsapp-modal">
+				<i class="fa fa-times"></i>
+			</button>
+			<h2>Editar enlace de WhatsApp</h2>
+			<form id="form-whatsapp">
+				<Input type="url" id="whatsapp-url" label="Enlace de WhatsApp" placeholder="https://wa.me/584121234567" value={whatsappUrl} required />
+				<div class="admin-modal__actions">
+					<button type="submit" class="button button--primary" id="submit-whatsapp-btn">Guardar</button>
+				</div>
+			</form>
+		</div>
+	</div>
 </AdminLayout>
 
-<script define:vars={{ hero, about, cvUrl }} is:inline>
-	window.__LANDING__ = { hero, about }
+<script define:vars={{ hero, about, cvUrl, whatsappUrl }} is:inline>
+	window.__LANDING__ = { hero, about, whatsappUrl }
 	window.__CV_URL__ = cvUrl
 </script>
 
@@ -259,6 +320,17 @@ const about: AboutContent = {
 			background-size: cover;
 			background-position: center;
 			background-image: url('/assets/img/homer_04.jpeg');
+			flex-shrink: 0;
+			@include theme.theme-property('border', 'figureBorder');
+		}
+
+		&__thumb {
+			width: 56px;
+			height: 44px;
+			border-radius: 6px;
+			background-size: contain;
+			background-repeat: no-repeat;
+			background-position: center;
 			flex-shrink: 0;
 			@include theme.theme-property('border', 'figureBorder');
 		}
@@ -365,6 +437,18 @@ const about: AboutContent = {
 		box-shadow: 0 0 15px rgba(25, 148, 224, 0.35);
 		border: 3px solid var(--primary);
 		flex-shrink: 0;
+	}
+
+	.about-image-preview {
+		width: 120px;
+		height: 90px;
+		border-radius: 8px;
+		background-size: contain;
+		background-repeat: no-repeat;
+		background-position: center;
+		background-image: url('/assets/img/developer.svg');
+		flex-shrink: 0;
+		@include theme.theme-property('border', 'figureBorder');
 	}
 
 	.hero-avatar-controls {
@@ -988,6 +1072,38 @@ const about: AboutContent = {
 		}
 	})
 
+	// --- WhatsApp ---
+	const $whatsappModal = document.getElementById('whatsapp-modal') as HTMLElement
+	const $whatsappInput = document.getElementById('whatsapp-url') as HTMLInputElement
+	const $submitWhatsappBtn = document.getElementById('submit-whatsapp-btn') as HTMLButtonElement
+
+	document.getElementById('edit-whatsapp-btn')!.addEventListener('click', () => {
+		$whatsappInput.value = landing.whatsappUrl ?? ''
+		openModal($whatsappModal)
+	})
+	document.getElementById('close-whatsapp-modal')!.addEventListener('click', () => closeModal($whatsappModal))
+	$whatsappModal.addEventListener('click', e => {
+		if (e.target === $whatsappModal) closeModal($whatsappModal)
+	})
+
+	document.getElementById('form-whatsapp')!.addEventListener('submit', async e => {
+		e.preventDefault()
+		$submitWhatsappBtn.disabled = true
+		$submitWhatsappBtn.textContent = 'Guardando...'
+		try {
+			await setDoc(doc(db, 'landing', 'content'), { whatsappUrl: $whatsappInput.value.trim() }, { merge: true })
+			closeModal($whatsappModal)
+			await Swal.fire({ title: 'Enlace actualizado.', icon: 'success', confirmButtonColor: 'var(--secondary)' })
+			window.location.reload()
+		} catch (err) {
+			console.error(err)
+			Swal.fire({ title: 'Error al guardar el enlace.', icon: 'error', confirmButtonColor: 'var(--primary)' })
+		} finally {
+			$submitWhatsappBtn.disabled = false
+			$submitWhatsappBtn.textContent = 'Guardar'
+		}
+	})
+
 	// --- Sobre mí ---
 	const $aboutModal = document.getElementById('about-modal') as HTMLElement
 	const $editAboutBtn = document.getElementById('edit-about-btn') as HTMLElement
@@ -1002,7 +1118,69 @@ const about: AboutContent = {
 		modules: { toolbar: toolbarOptions },
 	})
 
+	const DEFAULT_ABOUT_IMAGE = '/assets/img/developer.svg'
+	const $aboutImagePreview = document.getElementById('about-image-preview') as HTMLElement
+	const $aboutImageInput = document.getElementById('about-image-input') as HTMLInputElement
+	const $aboutImageLabel = document.getElementById('about-image-label') as HTMLElement
+	const $aboutImageReset = document.getElementById('about-image-reset') as HTMLButtonElement
+	const $aboutImageUrl = document.getElementById('about-image-url') as HTMLInputElement
+	const $aboutImageHidden = document.getElementById('about-image-hidden') as HTMLInputElement
+
+	function updateAboutImageDisplay(url: string) {
+		$aboutImageHidden.value = url
+		$aboutImageUrl.value = url
+		$aboutImagePreview.style.backgroundImage = `url('${url || DEFAULT_ABOUT_IMAGE}')`
+	}
+
+	$aboutImageInput.addEventListener('change', async () => {
+		const file = $aboutImageInput.files?.[0]
+		if (!file) return
+
+		const originalLabel = $aboutImageLabel.innerHTML
+		$aboutImageLabel.innerHTML = '<span>Subiendo...</span>'
+		$aboutImageInput.disabled = true
+
+		try {
+			const fd = new FormData()
+			fd.append('file', file)
+			fd.append('folder', 'about')
+			const currentFileName = $aboutImageHidden.value ? $aboutImageHidden.value.split('?')[0].split('/').pop() : null
+			if (currentFileName) {
+				fd.append('fileName', currentFileName)
+				fd.append('overwriteFile', 'true')
+			}
+
+			const res = await fetch('/api/admin/upload-image', { method: 'POST', body: fd })
+			if (!res.ok) throw new Error(await res.text())
+
+			const data = await res.json()
+			updateAboutImageDisplay(data.url)
+			Swal.fire({
+				icon: 'success',
+				title: 'Imagen subida',
+				text: 'Recuerda presionar "Guardar".',
+				timer: 2000,
+				showConfirmButton: false,
+			})
+		} catch (err) {
+			console.error(err)
+			Swal.fire({
+				icon: 'error',
+				title: 'Error al subir la imagen',
+				confirmButtonColor: 'var(--primary)',
+			})
+		} finally {
+			$aboutImageLabel.innerHTML = originalLabel
+			$aboutImageInput.disabled = false
+			$aboutImageInput.value = ''
+		}
+	})
+
+	$aboutImageUrl.addEventListener('input', () => updateAboutImageDisplay($aboutImageUrl.value.trim()))
+	$aboutImageReset.addEventListener('click', () => updateAboutImageDisplay(''))
+
 	$editAboutBtn.addEventListener('click', () => {
+		updateAboutImageDisplay(landing.about?.image ?? '')
 		$aboutBadge.value = landing.about?.badge ?? ''
 		$aboutTitle.value = landing.about?.title ?? ''
 		aboutBodyQuill.setText('')
@@ -1026,6 +1204,7 @@ const about: AboutContent = {
 					badge: $aboutBadge.value,
 					title: $aboutTitle.value,
 					bodyHtml: aboutBodyQuill.root.innerHTML,
+					image: $aboutImageHidden.value.trim(),
 				},
 			}
 			await setDoc(doc(db, 'landing', 'content'), payload, { merge: true })

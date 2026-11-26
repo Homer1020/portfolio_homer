@@ -2,7 +2,7 @@
 import "../styles/style.scss";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import { registrarVisita } from "../utils/analytics";
+import { getFirestore } from "firebase-admin/firestore";
 
 interface Props {
 	title: string;
@@ -15,10 +15,10 @@ const {
 	description = "Homer Moncayo | Desarrollador Web Full-Stack. +7 años creando aplicaciones web escalables, APIs y arquitecturas de alto impacto. ¡Explora mi trabajo!",
 	ogImage = "/assets/img/screenshot.png",
 } = Astro.props;
+const landingSnap = await getFirestore().collection("landing").doc("content").get();
+const whatsappUrl = landingSnap.data()?.whatsappUrl || "https://wa.link/hbtnx0";
 const canonical = new URL(Astro.url.pathname, "https://homer-developer.com").href;
 const ogImageUrl = new URL(ogImage, "https://homer-developer.com").href;
-
-await registrarVisita(Astro);
 ---
 
 <!doctype html>
@@ -102,7 +102,7 @@ await registrarVisita(Astro);
 			<slot />
 		</main>
 		<a
-			href="https://wa.link/hbtnx0"
+			href={whatsappUrl}
 			target="_blank"
 			class="social-link social-link--whatsapp"
 		>
