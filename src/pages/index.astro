@@ -17,6 +17,14 @@ const landingData = landingSnap.data() ?? {}
 
 const cvUrl = landingData.cvUrl || '/Homer-Moncayo.pdf'
 
+// Visibilidad de testimonios (admin). Por defecto visibles.
+const visibility = landingData.testimonialsVisibility ?? {}
+const publishedTestimonials = (
+	await db.collection('testimonials').where('published', '==', true).count().get()
+).data().count
+const showTestimonials = visibility.showSection !== false && publishedTestimonials > 0
+const showCta = visibility.showCta !== false
+
 const hero: HeroContent = {
 	badge: landingData.hero?.badge || 'Hola! yo soy',
 	title: landingData.hero?.title || 'Homer Moncayo',
@@ -94,19 +102,22 @@ const about: AboutContent = {
 		</div>
 	</section>
 
-	<section class="p-section" id="testimonios">
-		<div class="container container-sm	testimonials">
+	{showTestimonials && (
+		<section class="p-section" id="testimonios">
+			<div class="container container-sm testimonials">
 				<p class="badge text-center">Testimonios</p>
 				<h2 class="text-center">Lo que las personas opinan de mi</h2>
 				<Testimonials />
 			</div>
-		</div>
-	</section>
+		</section>
+	)}
 
-	<SectionBanner
-		title="¡Comparte tu opinión!"
-		text="Tu testimonio es clave para ayudarme a mejorar y crecer. Si has trabajado conmigo o has utilizado mis servicios, por favor deja un comentario sobre tu experiencia."
-	/>
+	{showCta && (
+		<SectionBanner
+			title="¡Comparte tu opinión!"
+			text="Tu testimonio es clave para ayudarme a mejorar y crecer. Si has trabajado conmigo o has utilizado mis servicios, por favor deja un comentario sobre tu experiencia."
+		/>
+	)}
 
 	<section class="bg-white p-section" id="contacto">
 		<div class="container">

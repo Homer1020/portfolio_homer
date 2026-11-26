@@ -86,6 +86,11 @@ const isPortfolio = path.startsWith('/portfolio') || path.startsWith('/proyectos
 
   handleToggleWhiteHeader()
 
+  // Ocultar enlace a Testimonios si la sección no existe en la página
+  if (!document.getElementById('testimonios')) {
+    document.querySelectorAll<HTMLElement>('.nav__link[href="#testimonios"]').forEach(a => a.remove())
+  }
+
   if($burger) $burger.addEventListener('click', handleToggleNavbar)
   if($header) window.addEventListener('scroll', handleToggleWhiteHeader)
   if($navbar && isMovil) $navbar.addEventListener('click', handleClickOnNavbar)

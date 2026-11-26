@@ -23,6 +23,13 @@ const testimonios = testimoniosSnap.docs
 		}
 	})
 	.sort((a, b) => Number(a.published) - Number(b.published)) as (TestimonialInterface & { published: boolean })[]
+
+const publishedCount = testimonios.filter(t => t.published).length
+
+const landingSnap = await db.collection('landing').doc('content').get()
+const visibility = landingSnap.data()?.testimonialsVisibility ?? {}
+const showSection: boolean = visibility.showSection !== false
+const showCta: boolean = visibility.showCta !== false
 ---
 
 <AdminLayout title="Testimonios">
@@ -30,6 +37,55 @@ const testimonios = testimoniosSnap.docs
 		<h2>Testimonios</h2>
 		<button type="button" class="button button--primary button--sm" id="new-testimonial-btn">Nuevo testimonio</button>
 	</div>
+
+	<section class="visibility-card" aria-labelledby="visibility-title">
+		<header class="visibility-card__header">
+			<div>
+				<h3 id="visibility-title">Visibilidad en la landing</h3>
+				<p>Controla qué partes de testimonios ve el público. Los cambios se guardan al instante.</p>
+			</div>
+			<span class:list={['admin-badge', { 'admin-badge--success': publishedCount > 0 }]}>
+				{publishedCount} publicado{publishedCount === 1 ? '' : 's'}
+			</span>
+		</header>
+
+		<ul class="visibility-list">
+			<li class="visibility-item">
+				<div class="visibility-item__text">
+					<label for="toggle-section">Mostrar sección de testimonios</label>
+					<p>Carrusel con los testimonios publicados.</p>
+					{publishedCount === 0 && (
+						<p class="visibility-item__note">
+							<i class="fa fa-info-circle"></i>
+							Se oculta automáticamente hasta que publiques al menos un testimonio.
+						</p>
+					)}
+				</div>
+				<button
+					type="button"
+					class="switch"
+					id="toggle-section"
+					role="switch"
+					aria-checked={String(showSection)}
+					data-key="showSection"
+				><span class="switch__thumb"></span></button>
+			</li>
+			<li class="visibility-item">
+				<div class="visibility-item__text">
+					<label for="toggle-cta">Mostrar invitación a dejar un testimonio</label>
+					<p>Banner "¡Comparte tu opinión!" con el formulario para visitantes.</p>
+				</div>
+				<button
+					type="button"
+					class="switch"
+					id="toggle-cta"
+					role="switch"
+					aria-checked={String(showCta)}
+					data-key="showCta"
+				><span class="switch__thumb"></span></button>
+			</li>
+		</ul>
+	</section>
 
 	<div class="admin-table-wrapper">
 		<table class="admin-table">
@@ -129,6 +185,114 @@ const testimonios = testimoniosSnap.docs
 
 		h2 {
 			font-size: 2.2rem;
+		}
+	}
+
+	.visibility-card {
+		@include theme.theme-property('background-color', 'sectionBg');
+		@include theme.theme-property('border', 'figureBorder');
+		border-radius: 10px;
+		padding: 2rem 2.4rem;
+		margin-bottom: 2rem;
+	}
+
+	.visibility-card__header {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 1.5rem;
+		margin-bottom: 1rem;
+
+		h3 {
+			font-size: 1.8rem;
+			margin-bottom: .4rem;
+		}
+
+		p {
+			font-size: 1.3rem;
+			@include theme.theme-property('color', 'legendText');
+		}
+	}
+
+	.visibility-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.visibility-item {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 2rem;
+		padding: 1.4rem 0;
+		@include theme.theme-property('border-top', 'figureBorder');
+
+		label {
+			font-size: 1.5rem;
+			font-weight: 600;
+			cursor: pointer;
+		}
+
+		p {
+			font-size: 1.3rem;
+			margin-top: .2rem;
+			@include theme.theme-property('color', 'legendText');
+		}
+	}
+
+	.visibility-item__note {
+		display: flex;
+		align-items: center;
+		gap: .6rem;
+		color: #b45309 !important;
+	}
+
+	.switch {
+		position: relative;
+		flex-shrink: 0;
+		width: 5.2rem;
+		height: 2.8rem;
+		border: none;
+		border-radius: 999px;
+		background-color: #cbd5e1;
+		cursor: pointer;
+		transition: background-color .2s;
+
+		&[aria-checked='true'] {
+			background-color: var(--secondary);
+		}
+
+		&:focus-visible {
+			outline: 3px solid var(--secondary);
+			outline-offset: 3px;
+		}
+
+		&:disabled {
+			opacity: .6;
+			cursor: progress;
+		}
+	}
+
+	.switch__thumb {
+		position: absolute;
+		top: .3rem;
+		left: .3rem;
+		width: 2.2rem;
+		height: 2.2rem;
+		border-radius: 50%;
+		background: #fff;
+		box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+		transition: transform .2s;
+	}
+
+	.switch[aria-checked='true'] .switch__thumb {
+		transform: translateX(2.4rem);
+	}
+
+	@media (max-width: 600px) {
+		.visibility-card__header {
+			flex-direction: column;
 		}
 	}
 
@@ -264,9 +428,43 @@ const testimonios = testimoniosSnap.docs
 </style>
 
 <script>
-	import { collection, doc, addDoc, updateDoc, deleteDoc } from 'firebase/firestore'
+	import { collection, doc, addDoc, updateDoc, deleteDoc, setDoc } from 'firebase/firestore'
 	import { db } from '../../config/firebase'
 	import Swal from 'sweetalert2'
+
+	// Switches de visibilidad en la landing (guardado automático)
+	const toast = Swal.mixin({
+		toast: true,
+		position: 'top-end',
+		showConfirmButton: false,
+		timer: 2200,
+		timerProgressBar: true,
+	})
+
+	document.querySelectorAll<HTMLButtonElement>('.switch[data-key]').forEach($switch => {
+		$switch.addEventListener('click', async () => {
+			const key = $switch.dataset.key as string
+			const previous = $switch.getAttribute('aria-checked') === 'true'
+			const next = !previous
+
+			$switch.setAttribute('aria-checked', String(next))
+			$switch.disabled = true
+
+			try {
+				await setDoc(
+					doc(db, 'landing', 'content'),
+					{ testimonialsVisibility: { [key]: next } },
+					{ merge: true }
+				)
+				toast.fire({ icon: 'success', title: next ? 'Ahora es visible en la landing' : 'Oculto en la landing' })
+			} catch (err) {
+				$switch.setAttribute('aria-checked', String(previous))
+				toast.fire({ icon: 'error', title: 'No se pudo guardar el cambio' })
+			} finally {
+				$switch.disabled = false
+			}
+		})
+	})
 
 	const $modal = document.getElementById('testimonial-modal') as HTMLElement
 	const $modalTitle = document.getElementById('testimonial-modal-title') as HTMLElement

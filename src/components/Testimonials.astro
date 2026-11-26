@@ -22,10 +22,7 @@
       testimonial={ testimonial.testimonial }
     />
   )) }
-
-  { testimonials.length === 0 && (
-    <p class="text-center">No hay testimonios disponibles.</p>
-  ) }
+  <!-- La sección completa se oculta desde index.astro cuando no hay testimonios -->
 </div>
 
 <style is:global>

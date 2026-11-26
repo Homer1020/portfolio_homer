@@ -123,6 +123,8 @@ const { title, text } = Astro.props
   import { db } from "../config/firebase"
   import Swal from "sweetalert2";
 
+  // El banner puede estar oculto desde el admin: no inicializar si no existe
+  if (document.getElementById('form-create-testimonial')) {
   const $button = document.getElementById('testimonial-button') as HTMLElement
   const $modal = document.getElementById('testimonial-modal') as HTMLElement
   const $formCreateTestimonial = document.getElementById('form-create-testimonial') as HTMLFormElement
@@ -271,4 +273,5 @@ const { title, text } = Astro.props
       $uploadPreview.style.backgroundImage = `url(${ e.target.result })`
     }
   })
+  }
 </script>
