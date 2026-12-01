@@ -1,0 +1,26 @@
+---
+import type { StatItem } from '../../types'
+import { statsDefaults } from '../../data/landingDefaults'
+
+interface Props {
+	items?: StatItem[]
+}
+
+const { items = statsDefaults.items } = Astro.props
+---
+
+<section class="stats">
+	<span class="deco deco--blob deco--l" aria-hidden="true"></span>
+	<span class="deco deco--blob deco--r" aria-hidden="true"></span>
+	<div class="container">
+		<ul class="stats__list">
+			{items.map((s, i) => (
+				<li class="stats__item" data-reveal style={`--delay:${i * 0.12}s`}>
+					<i class={`${s.icon} stats__icon`}></i>
+					<strong data-count={s.value} data-suffix={s.suffix}>0{s.suffix}</strong>
+					<span>{s.label}</span>
+				</li>
+			))}
+		</ul>
+	</div>
+</section>

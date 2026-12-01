@@ -38,6 +38,51 @@ export interface AboutContent {
   image?: string
 }
 
+export interface IconTextItem {
+  icon: string
+  title: string
+  text: string
+}
+
+export interface StatItem {
+  icon: string
+  value: number
+  suffix: string
+  label: string
+}
+
+export interface StatsContent {
+  items: StatItem[]
+}
+
+export interface WhyMeContent {
+  badge: string
+  title: string
+  image: string
+  reasons: IconTextItem[]
+}
+
+export interface ProcessContent {
+  badge: string
+  title: string
+  steps: IconTextItem[]
+}
+
+export interface ServicesContent {
+  badge: string
+  title: string
+  featured: {
+    title: string
+    text: string
+    points: string[]
+    image: string
+    tag: string
+    chip: string
+    ctaLabel: string
+  }
+  items: IconTextItem[]
+}
+
 export type StackCategory = string
 
 export interface StackCategoryInterface {

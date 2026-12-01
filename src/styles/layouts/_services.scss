@@ -79,8 +79,8 @@
     font-size: 2rem;
   }
 
-  p {
-    margin: 0;
+  p:last-of-type {
+    margin: 0 0 2rem 0;
   }
 }
 
@@ -198,5 +198,165 @@
 
   .button:hover {
     background: #f1f5f9;
+  }
+}
+
+// ---- Servicio destacado ----
+.service-card--featured {
+  display: grid;
+  gap: 3rem;
+  margin-top: 4rem;
+  padding: 2.5rem;
+  align-items: center;
+
+  @media (min-width: 992px) {
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    padding: 4rem;
+  }
+
+  &:hover {
+    transform: none;
+  }
+
+  .service-card__media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 32 / 21;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 12px;
+  }
+
+  h3 {
+    font-size: 3rem;
+  }
+
+  .service-card__tag {
+    display: inline-block;
+    margin-bottom: 1.5rem;
+    padding: .4rem 1.2rem;
+    border-radius: 99px;
+    font-family: "Poppins", sans-serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+  }
+
+  .service-card__list {
+    list-style: none;
+    margin: 0 0 3rem;
+    padding: 0;
+
+    li {
+      display: flex;
+      gap: 1rem;
+      align-items: baseline;
+      margin-bottom: 1rem;
+    }
+
+    i {
+      color: var(--secondary);
+    }
+  }
+}
+
+.services-grid {
+  @media (min-width: 992px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+// ---- Cifras ----
+.stats {
+  padding: 5rem 0;
+  @include theme.theme-property(background-color, contactBg);
+
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 3rem 2rem;
+    grid-template-columns: repeat(2, 1fr);
+    text-align: center;
+
+    @media (min-width: 992px) {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  &__item {
+    strong {
+      display: block;
+      font-size: 4.2rem;
+      line-height: 1.1;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    span {
+      font-size: 1.5rem;
+    }
+  }
+}
+
+// ---- Por qué yo ----
+.why {
+  display: grid;
+  gap: 4rem;
+  align-items: center;
+
+  @media (min-width: 992px) {
+    grid-template-columns: 1fr 1fr;
+    gap: 7rem;
+  }
+
+  &__media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 6 / 5;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 12px;
+  }
+
+  &__list {
+    list-style: none;
+    margin: 3rem 0 0;
+    padding: 0;
+  }
+
+  &__item {
+    display: flex;
+    gap: 1.8rem;
+    margin-bottom: 2.5rem;
+
+    h3 {
+      font-size: 1.9rem;
+      margin-bottom: .3rem;
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  &__icon {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 4.8rem;
+    height: 4.8rem;
+    border-radius: 12px;
+    font-size: 2rem;
+    color: #fff;
+    background: #0F81C7;
   }
 }

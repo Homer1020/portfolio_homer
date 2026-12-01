@@ -342,6 +342,7 @@ const categories = catsSnap.docs.map(doc => {
 </style>
 
 <script>
+	import { setLoading } from '../../../utils/adminUi'
 	import {
 		collection,
 		addDoc,
@@ -421,13 +422,13 @@ const categories = catsSnap.docs.map(doc => {
 	})
 
 	$seedBtn?.addEventListener('click', async () => {
-		$seedBtn.disabled = true
+		setLoading($seedBtn, true)
 		try {
 			await seedDefaults()
 			window.location.reload()
 		} catch (err) {
 			console.error(err)
-			$seedBtn.disabled = false
+			setLoading($seedBtn, false)
 			Swal.fire({ title: 'Error al cargar los filtros.', icon: 'error', confirmButtonColor: 'var(--primary)' })
 		}
 	})
@@ -450,7 +451,7 @@ const categories = catsSnap.docs.map(doc => {
 			return
 		}
 
-		$submitBtn.disabled = true
+		setLoading($submitBtn, true)
 		$submitBtn.textContent = 'Guardando...'
 
 		try {
@@ -488,7 +489,7 @@ const categories = catsSnap.docs.map(doc => {
 			console.error(err)
 			Swal.fire({ title: 'Error al guardar el filtro.', icon: 'error', confirmButtonColor: 'var(--primary)' })
 		} finally {
-			$submitBtn.disabled = false
+			setLoading($submitBtn, false)
 			$submitBtn.textContent = 'Guardar'
 		}
 	})
@@ -523,13 +524,13 @@ const categories = catsSnap.docs.map(doc => {
 			})
 			if (!result.isConfirmed) return
 
-			btn.disabled = true
+			setLoading(btn, true)
 			try {
 				await deleteDoc(doc(db, 'projectFilters', id))
 				window.location.reload()
 			} catch (err) {
 				console.error(err)
-				btn.disabled = false
+				setLoading(btn, false)
 				Swal.fire({ title: 'Error al eliminar el filtro.', icon: 'error', confirmButtonColor: 'var(--primary)' })
 			}
 		}

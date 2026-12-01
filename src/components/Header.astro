@@ -23,14 +23,16 @@ const isPortfolio = path.startsWith('/portfolio') || path.startsWith('/proyectos
       <nav class="nav" id="navbar">
         {isPortfolio ? (
           <>
-            <a href="#sobre-mi" class="nav__link">Sobre mi</a>
-            <a href="#portafolio" class="nav__link">Proyectos</a>
-            <a href="#testimonios" class="nav__link">Testimonios</a>
-            <a href="#contacto" class="nav__link">Contacto</a>
+            <a href="/#sobre-mi" class="nav__link">Sobre mi</a>
+            <a href="/#servicios" class="nav__link">Servicios</a>
+            <a href="/#portafolio" class="nav__link">Proyectos</a>
+            <a href="/#testimonios" class="nav__link">Testimonios</a>
+            <a href="/#contacto" class="nav__link">Contacto</a>
           </>
         ) : (
           <>
             <a href="#sobre-mi" class="nav__link">Sobre mi</a>
+            <a href="#servicios" class="nav__link">Servicios</a>
             <a href="#portafolio" class="nav__link">Proyectos</a>
             <a href="#testimonios" class="nav__link">Testimonios</a>
             <a href="#contacto" class="nav__link">Contacto</a>

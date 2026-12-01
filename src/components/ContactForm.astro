@@ -1,10 +1,45 @@
 ---
 import Input from "./Form/Input.astro"
 import Textarea from "./Form/Textarea.astro"
+
+interface Props {
+  whatsappUrl?: string
+  socialLinks?: { label: string; url: string; icon: string }[]
+}
+
+const { whatsappUrl = 'https://wa.link/hbtnx0', socialLinks = [] } = Astro.props
 ---
 
-<div class="section-contact">
-  <div class="contact-section">
+<div class="contact-card">
+  <aside class="contact-card__aside">
+    <span class="deco deco--ring deco--tr" aria-hidden="true" style="border-color:#fff"></span>
+    <span class="deco deco--dots deco--bl" aria-hidden="true"></span>
+    <div class="contact-card__aside-inner">
+      <span class="contact-card__chip"><i class="fas fa-circle"></i> Disponible para nuevos proyectos</span>
+      <h3>Hablemos de tu proyecto</h3>
+      <p>Cuéntame qué necesitas y te respondo con una propuesta clara, tiempos y presupuesto.</p>
+      <ul class="contact-card__list">
+        <li>
+          <i class="fab fa-whatsapp"></i>
+          <a href={whatsappUrl} target="_blank" rel="noopener">Escríbeme por WhatsApp</a>
+        </li>
+        <li>
+          <i class="fas fa-clock"></i>
+          <span>Respondo en menos de 24 h</span>
+        </li>
+      </ul>
+      {socialLinks.length > 0 && (
+        <div class="contact-card__social">
+          {socialLinks.map((link) => (
+            <a href={link.url} target="_blank" rel="noopener noreferrer" title={link.label}>
+              <i class={link.icon}></i>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  </aside>
+  <div class="contact-card__form">
     <form method="post" id="contact-form">
       <div class="cols">
         <Input
@@ -43,9 +78,6 @@ import Textarea from "./Form/Textarea.astro"
         <i class="fa fa-paper-plane"></i>
       </button>
     </form>
-  </div>
-  <div class="image-section">
-    <div class="image"></div>
   </div>
 </div>
 

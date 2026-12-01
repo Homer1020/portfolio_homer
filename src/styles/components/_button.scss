@@ -43,6 +43,22 @@
     cursor: not-allowed;
   }
 
+  &.is-loading {
+    pointer-events: none;
+    cursor: progress;
+
+    &::before {
+      content: '';
+      flex: none;
+      width: 1.3em;
+      height: 1.3em;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: button-spin .7s linear infinite;
+    }
+  }
+
   &--sm {
     font-size: 1.4rem;
     gap: .7rem;
@@ -127,4 +143,7 @@
       transform: translateY(-1px);
     }
   }
+}
+@keyframes button-spin {
+  to { transform: rotate(360deg); }
 }

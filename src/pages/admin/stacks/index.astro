@@ -499,6 +499,7 @@ const stacks = stacksSnap.docs.map(doc => {
 </style>
 
 <script>
+	import { setLoading } from '../../../utils/adminUi'
 	import {
 		collection,
 		addDoc,
@@ -625,7 +626,7 @@ const stacks = stacksSnap.docs.map(doc => {
 
 	$form.addEventListener('submit', async e => {
 		e.preventDefault()
-		$submitBtn.disabled = true
+		setLoading($submitBtn, true)
 		$submitBtn.textContent = 'Guardando...'
 
 		const payload = {
@@ -662,7 +663,7 @@ const stacks = stacksSnap.docs.map(doc => {
 				confirmButtonColor: 'var(--primary)',
 			})
 		} finally {
-			$submitBtn.disabled = false
+			setLoading($submitBtn, false)
 			$submitBtn.textContent = 'Guardar'
 		}
 	})
@@ -691,7 +692,7 @@ const stacks = stacksSnap.docs.map(doc => {
 
 		if (action === 'toggle') {
 			const currentDraft = btn.dataset.draft === 'true'
-			btn.disabled = true
+			setLoading(btn, true)
 
 			try {
 				await updateDoc(doc(db, 'stacks', id), { draft: !currentDraft })
@@ -703,7 +704,7 @@ const stacks = stacksSnap.docs.map(doc => {
 					icon: 'error',
 					confirmButtonColor: 'var(--primary)',
 				})
-				btn.disabled = false
+				setLoading(btn, false)
 			}
 		}
 
@@ -721,7 +722,7 @@ const stacks = stacksSnap.docs.map(doc => {
 
 			if (!result.isConfirmed) return
 
-			btn.disabled = true
+			setLoading(btn, true)
 
 			try {
 				const assetUrls = [btn.dataset.icon, btn.dataset.darkIcon].filter(Boolean)
@@ -751,7 +752,7 @@ const stacks = stacksSnap.docs.map(doc => {
 					icon: 'error',
 					confirmButtonColor: 'var(--primary)',
 				})
-				btn.disabled = false
+				setLoading(btn, false)
 			}
 		}
 	})

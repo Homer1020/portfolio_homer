@@ -1,20 +1,46 @@
 ---
 import ServiceCard from './ServiceCard.astro'
+import type { ServicesContent } from '../../types'
+import { servicesDefaults } from '../../data/landingDefaults'
 
-const services = [
-	{ icon: 'fas fa-laptop-code', title: 'Desarrollo web a medida', text: 'Sitios y aplicaciones web rápidos, adaptables y optimizados para SEO, diseñados según tu negocio.' },
-	{ icon: 'fas fa-server', title: 'Apps, SaaS y APIs', text: 'Plataformas escalables con backend sólido, autenticación, paneles de administración y APIs.' },
-	{ icon: 'fas fa-cart-shopping', title: 'E-commerce e integraciones', text: 'Tiendas online, pasarelas de pago y conexión con los servicios que ya usas.' },
-	{ icon: 'fas fa-gauge-high', title: 'Optimización y mantenimiento', text: 'Mejoro rendimiento, corrijo errores y mantengo tu proyecto actualizado y seguro.' },
-]
+interface Props extends Partial<ServicesContent> {}
+
+const {
+	badge = servicesDefaults.badge,
+	title = servicesDefaults.title,
+	featured = servicesDefaults.featured,
+	items = servicesDefaults.items,
+} = Astro.props
 ---
 
-<section class="p-section bg-white" id="servicios">
+<section class="p-section section-deco-wrap" id="servicios">
+	<span class="deco deco--ring deco--tr" aria-hidden="true"></span>
+	<span class="deco deco--dots deco--bl" aria-hidden="true"></span>
 	<div class="container">
-		<p class="badge text-center">Servicios</p>
-		<h2 class="text-center">Cómo puedo ayudarte</h2>
+		<p class="badge text-center" data-reveal>{badge}</p>
+		<h2 class="text-center" data-reveal style="--delay:.1s">{title}</h2>
+
+		<article class="service-card service-card--featured" data-reveal>
+			<div class="service-card__media">
+				<img src={featured.image} alt="" loading="lazy">
+				{featured.chip && <span class="service-card__float"><i class="fas fa-bolt"></i> {featured.chip}</span>}
+			</div>
+			<div class="service-card__body">
+				{featured.tag && <span class="service-card__tag">{featured.tag}</span>}
+				<h3>{featured.title}</h3>
+				<p>{featured.text}</p>
+				<ul class="service-card__list">
+					{featured.points.map((p) => <li><i class="fas fa-check"></i>{p}</li>)}
+				</ul>
+				<a href="#contacto" class="button button--primary">
+					{featured.ctaLabel}
+					<i class="fas fa-arrow-right"></i>
+				</a>
+			</div>
+		</article>
+
 		<div class="services-grid">
-			{services.map((s) => <ServiceCard {...s} />)}
+			{items.map((s, i) => <ServiceCard {...s} delay={i * 0.12} />)}
 		</div>
 	</div>
 </section>

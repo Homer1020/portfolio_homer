@@ -80,8 +80,8 @@ const isFlat = groups.length === 1 && groups[0].slug === 'uncategorized'
 {
   isFlat ? (
     <ul class="l-stack">
-      {stacks.map(({ path, darkPath, tech }) => (
-        <li class="l-stack__item">
+      {stacks.map(({ path, darkPath, tech }, i) => (
+        <li class="l-stack__item" data-reveal style={`--delay:${(i % 10) * 0.05}s`}>
           <figure>
             {darkPath ? (
               <>
@@ -102,8 +102,8 @@ const isFlat = groups.length === 1 && groups[0].slug === 'uncategorized'
         <div class="l-stack-group">
           <h3 class="l-stack-group__title">{group.name}</h3>
           <ul class="l-stack l-stack--group">
-            {group.items.map(({ path, darkPath, tech }) => (
-              <li class="l-stack__item">
+            {group.items.map(({ path, darkPath, tech }, i) => (
+              <li class="l-stack__item" data-reveal style={`--delay:${(i % 8) * 0.06}s`}>
                 <figure>
                   {darkPath ? (
                     <>

@@ -1,0 +1,37 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro'
+import SectionEditor from '../../../components/admin/SectionEditor.astro'
+import { getFirestore } from 'firebase-admin/firestore'
+import { mergeSection, statsDefaults } from '../../../data/landingDefaults'
+
+const snap = await getFirestore().collection('landing').doc('content').get()
+const value = mergeSection(statsDefaults, snap.data()?.stats)
+
+const config = {
+	description: 'Números que se animan al hacer scroll: icono, valor, sufijo y texto.',
+	key: 'stats',
+	value,
+	defaults: statsDefaults,
+	previewUrl: '/',
+	blocks: [
+		{
+			type: 'repeater',
+			path: 'items',
+			label: 'Números que crecen',
+			itemTitle: 'Estadística',
+			titleField: 'label',
+			newItem: { icon: 'fas fa-star', value: 0, suffix: '+', label: '' },
+			fields: [
+				{ name: 'icon', label: 'Icono', kind: 'icon' },
+				{ name: 'label', label: 'Texto', kind: 'text' },
+				{ name: 'value', label: 'Valor', kind: 'number' },
+				{ name: 'suffix', label: 'Sufijo (+, %, k…)', kind: 'text' },
+			],
+		},
+	],
+}
+---
+
+<AdminLayout title="Landing · Estadísticas">
+	<SectionEditor config={config} />
+</AdminLayout>

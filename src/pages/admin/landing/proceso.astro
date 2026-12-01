@@ -1,0 +1,44 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro'
+import SectionEditor from '../../../components/admin/SectionEditor.astro'
+import { getFirestore } from 'firebase-admin/firestore'
+import { mergeSection, processDefaults } from '../../../data/landingDefaults'
+
+const snap = await getFirestore().collection('landing').doc('content').get()
+const value = mergeSection(processDefaults, snap.data()?.process)
+
+const config = {
+	description: 'Pasos de tu forma de trabajo; se numeran según el orden.',
+	key: 'process',
+	value,
+	defaults: processDefaults,
+	previewUrl: '/#proceso',
+	blocks: [
+		{
+			type: 'fields',
+			title: 'Encabezado de la sección',
+			fields: [
+				{ path: 'badge', label: 'Etiqueta', kind: 'text' },
+				{ path: 'title', label: 'Título', kind: 'text' },
+			],
+		},
+		{
+			type: 'repeater',
+			path: 'steps',
+			label: 'Pasos (se numeran automáticamente)',
+			itemTitle: 'Paso',
+			titleField: 'title',
+			newItem: { icon: 'fas fa-star', title: '', text: '' },
+			fields: [
+				{ name: 'icon', label: 'Icono', kind: 'icon' },
+				{ name: 'title', label: 'Título', kind: 'text' },
+				{ name: 'text', label: 'Descripción', kind: 'textarea' },
+			],
+		},
+	],
+}
+---
+
+<AdminLayout title="Landing · Proceso">
+	<SectionEditor config={config} />
+</AdminLayout>

@@ -1,38 +1,45 @@
 .hero {
   padding: 10rem 0;
   padding-top: calc(10rem + 70px);
+
   @media (min-width: 992px) {
     padding-top: calc(10rem + 76.55px);
   }
+
   .container {
     display: flex;
     flex-direction: column;
-    & > *:first-child {
+
+    &>*:first-child {
       order: 1;
       text-align: center;
     }
-    & > *:last-child .hero__img {
+
+    &>*:last-child .hero__img {
       margin-left: auto;
       margin-right: auto;
       margin-bottom: 4rem;
     }
+
     @media screen and (min-width: 992px) {
       flex-direction: row;
       justify-content: space-between;
       align-items: center;
-  
-      & > *:first-child {
+
+      &>*:first-child {
         order: 0;
         text-align: initial;
         width: calc(100% - (300px + var(--separation, 10rem)));
       }
-      & > *:last-child .hero__img {
+
+      &>*:last-child .hero__img {
         margin-left: initial;
         margin-right: initial;
         margin-bottom: 0;
       }
     }
   }
+
   &__img {
     width: 320px;
     height: 320px;
@@ -41,6 +48,67 @@
     animation: morph 8s ease-in-out infinite;
     box-shadow: inset 0px 0px 0px 14px rgba(255, 255, 255, .25), 0 0 50px -10px rgba(25, 148, 224, 0.35);
     background-image: url(/assets/img/homer_04.jpeg);
+  }
+
+  &__media {
+    position: relative;
+    width: 320px;
+    height: 320px;
+    margin: 0 auto 4rem;
+
+    @media screen and (min-width: 992px) {
+      margin: 0;
+    }
+  }
+
+  &__chip {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 4.6rem;
+    height: 4.6rem;
+    border-radius: 50%;
+    font-size: 1.8rem;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    background: #fff;
+    box-shadow: 0 10px 25px -8px rgba(15, 129, 199, .5);
+    animation: float 6s ease-in-out infinite;
+
+    html.dark & {
+      background: #111827;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html:not(.light) & {
+        background: #111827;
+      }
+    }
+
+    &--a {
+      top: 2%;
+      right: 0;
+    }
+
+    &--b {
+      bottom: 10%;
+      left: -3.5rem;
+      animation-delay: -2s;
+    }
+
+    &--c {
+      bottom: -2rem;
+      right: 14%;
+      animation-delay: -4s;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__chip {
+      animation: none;
+    }
   }
 
   &__title {

@@ -3,11 +3,12 @@ interface Props {
 	icon: string
 	title: string
 	text: string
+	delay?: number
 }
-const { icon, title, text } = Astro.props
+const { icon, title, text, delay = 0 } = Astro.props
 ---
 
-<article class="service-card">
+<article class="service-card" data-reveal style={`--delay:${delay}s`}>
 	<span class="service-card__icon"><i class={icon}></i></span>
 	<h3>{title}</h3>
 	<p>{text}</p>

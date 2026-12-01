@@ -1,0 +1,38 @@
+---
+import type { WhyMeContent } from '../../types'
+import { whyMeDefaults } from '../../data/landingDefaults'
+
+interface Props extends Partial<WhyMeContent> {}
+
+const {
+	badge = whyMeDefaults.badge,
+	title = whyMeDefaults.title,
+	image = whyMeDefaults.image,
+	reasons = whyMeDefaults.reasons,
+} = Astro.props
+---
+
+<section class="p-section bg-white section-deco-wrap" id="por-que-yo">
+	<span class="deco deco--ring deco--br" aria-hidden="true"></span>
+	<div class="container why">
+		<div class="why__media" data-reveal>
+			<span class="why__dots" aria-hidden="true"></span>
+			<img src={image} alt="" loading="lazy">
+		</div>
+		<div class="why__info">
+			<p class="badge" data-reveal>{badge}</p>
+			<h2 data-reveal style="--delay:.1s">{title}</h2>
+			<ul class="why__list">
+				{reasons.map((r, i) => (
+					<li class="why__item" data-reveal style={`--delay:${i * 0.12}s`}>
+						<span class="why__icon"><i class={r.icon}></i></span>
+						<div>
+							<h3>{r.title}</h3>
+							<p>{r.text}</p>
+						</div>
+					</li>
+				))}
+			</ul>
+		</div>
+	</div>
+</section>

@@ -51,6 +51,7 @@ import Input from '../../components/Form/Input.astro'
   import { signInWithEmailAndPassword } from "firebase/auth";
   import { auth } from "../../config/firebase";
   import Swal from "sweetalert2";
+  import { setLoading } from "../../utils/adminUi";
 
   async function handleLogin(email: string, password: string) {
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
@@ -76,8 +77,7 @@ import Input from '../../components/Form/Input.astro'
     const email = (document.getElementById("email") as HTMLInputElement).value;
     const password = (document.getElementById("password") as HTMLInputElement).value;
 
-    btnSubmit.disabled = true;
-    btnSubmit.textContent = "Iniciando sesión...";
+    setLoading(btnSubmit, true, "Iniciando sesión...");
 
     try {
       await handleLogin(email, password);
@@ -96,8 +96,7 @@ import Input from '../../components/Form/Input.astro'
         text: message,
         confirmButtonColor: "var(--primary)",
       });
-      btnSubmit.disabled = false;
-      btnSubmit.textContent = "Entrar";
+      setLoading(btnSubmit, false, "Entrar");
     }
   });
 </script>

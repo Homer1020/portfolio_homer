@@ -456,6 +456,7 @@ const proyectos = proyectosSnap.docs.map(doc => {
 </style>
 
 <script>
+	import { setLoading } from '../../utils/adminUi'
 	import { collection, doc, setDoc, updateDoc, deleteDoc } from 'firebase/firestore'
 	import { db } from '../../config/firebase'
 	import Swal from 'sweetalert2'
@@ -770,7 +771,7 @@ const proyectos = proyectosSnap.docs.map(doc => {
 			return
 		}
 
-		$submitBtn.disabled = true
+		setLoading($submitBtn, true)
 		$submitBtn.textContent = 'Guardando...'
 
 		try {
@@ -800,7 +801,7 @@ const proyectos = proyectosSnap.docs.map(doc => {
 				confirmButtonColor: 'var(--primary)',
 			})
 		} finally {
-			$submitBtn.disabled = false
+			setLoading($submitBtn, false)
 			$submitBtn.textContent = 'Guardar'
 		}
 	})

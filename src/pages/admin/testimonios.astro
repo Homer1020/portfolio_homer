@@ -428,6 +428,7 @@ const showCta: boolean = visibility.showCta !== false
 </style>
 
 <script>
+	import { setLoading } from '../../utils/adminUi'
 	import { collection, doc, addDoc, updateDoc, deleteDoc, setDoc } from 'firebase/firestore'
 	import { db } from '../../config/firebase'
 	import Swal from 'sweetalert2'
@@ -594,7 +595,7 @@ const showCta: boolean = visibility.showCta !== false
 			published: $publishedInput.checked,
 		}
 
-		$submitBtn.disabled = true
+		setLoading($submitBtn, true)
 		$submitBtn.textContent = 'Guardando...'
 
 		try {
@@ -618,7 +619,7 @@ const showCta: boolean = visibility.showCta !== false
 				confirmButtonColor: 'var(--primary)',
 			})
 		} finally {
-			$submitBtn.disabled = false
+			setLoading($submitBtn, false)
 			$submitBtn.textContent = 'Guardar'
 		}
 	})

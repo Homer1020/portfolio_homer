@@ -1,20 +1,27 @@
 ---
-const steps = [
-	{ title: 'Brief', text: 'Hablamos de tu idea, objetivos y alcance.' },
-	{ title: 'Propuesta', text: 'Te presento plan, tiempos y presupuesto claros.' },
-	{ title: 'Desarrollo', text: 'Construyo por etapas, con entregas y feedback continuo.' },
-	{ title: 'Entrega y soporte', text: 'Publicamos y te acompaño después del lanzamiento.' },
-]
+import type { ProcessContent } from '../../types'
+import { processDefaults } from '../../data/landingDefaults'
+
+interface Props extends Partial<ProcessContent> {}
+
+const {
+	badge = processDefaults.badge,
+	title = processDefaults.title,
+	steps = processDefaults.steps,
+} = Astro.props
 ---
 
-<section class="p-section" id="proceso">
+<section class="p-section section-deco-wrap" id="proceso">
+	<span class="deco deco--ring deco--tl" aria-hidden="true"></span>
+	<span class="deco deco--dots deco--br" aria-hidden="true"></span>
 	<div class="container">
-		<p class="badge text-center">Proceso</p>
-		<h2 class="text-center">Así trabajamos juntos</h2>
-		<ol class="timeline">
+		<p class="badge text-center" data-reveal>{badge}</p>
+		<h2 class="text-center" data-reveal style="--delay:.1s">{title}</h2>
+		<ol class="timeline" data-timeline>
 			{steps.map((s, i) => (
-				<li class="timeline__item">
-					<span class="timeline__dot">{String(i + 1).padStart(2, '0')}</span>
+				<li class="timeline__item" data-step>
+					<span class="timeline__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+					<span class="timeline__dot"><i class={s.icon}></i></span>
 					<h3>{s.title}</h3>
 					<p>{s.text}</p>
 				</li>

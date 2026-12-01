@@ -1,0 +1,45 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro'
+import SectionEditor from '../../../components/admin/SectionEditor.astro'
+import { getFirestore } from 'firebase-admin/firestore'
+import { mergeSection, whyMeDefaults } from '../../../data/landingDefaults'
+
+const snap = await getFirestore().collection('landing').doc('content').get()
+const value = mergeSection(whyMeDefaults, snap.data()?.whyMe)
+
+const config = {
+	description: 'Imagen y razones por las que trabajar contigo.',
+	key: 'whyMe',
+	value,
+	defaults: whyMeDefaults,
+	previewUrl: '/#por-que-yo',
+	blocks: [
+		{
+			type: 'fields',
+			title: 'Encabezado e imagen',
+			fields: [
+				{ path: 'badge', label: 'Etiqueta', kind: 'text' },
+				{ path: 'title', label: 'Título', kind: 'text' },
+				{ path: 'image', label: 'Imagen', kind: 'image', folder: 'whyme', ratio: '6 / 5', help: 'Se recorta a formato 6:5 (ej. 600×500 px). Usa una imagen con esa proporción para controlar el encuadre.' },
+			],
+		},
+		{
+			type: 'repeater',
+			path: 'reasons',
+			label: 'Razones',
+			itemTitle: 'Razón',
+			titleField: 'title',
+			newItem: { icon: 'fas fa-star', title: '', text: '' },
+			fields: [
+				{ name: 'icon', label: 'Icono', kind: 'icon' },
+				{ name: 'title', label: 'Título', kind: 'text' },
+				{ name: 'text', label: 'Descripción', kind: 'textarea' },
+			],
+		},
+	],
+}
+---
+
+<AdminLayout title="Landing · Por qué yo">
+	<SectionEditor config={config} />
+</AdminLayout>

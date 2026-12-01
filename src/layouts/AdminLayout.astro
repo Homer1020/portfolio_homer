@@ -34,7 +34,17 @@ const navItems: NavItem[] = [
 			{ label: "Categorías", href: "/admin/stacks/categorias" },
 		],
 	},
-	{ label: "Landing", href: "/admin/landing" },
+	{
+		label: "Landing",
+		href: "/admin/landing",
+		children: [
+			{ label: "Resumen", href: "/admin/landing" },
+			{ label: "Servicios", href: "/admin/landing/servicios" },
+			{ label: "Estadísticas", href: "/admin/landing/estadisticas" },
+			{ label: "Por qué yo", href: "/admin/landing/por-que-yo" },
+			{ label: "Proceso", href: "/admin/landing/proceso" },
+		],
+	},
 ];
 
 const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/admin";

@@ -22,8 +22,8 @@ const experiences = querySnapshot.docs
 ---
 
 <div class="l-jobs">
-	{experiences.map(experience => (
-		<article class="job">
+	{experiences.map((experience, i) => (
+		<article class="job" data-reveal style={`--delay:${i * 0.1}s`}>
 			<div class="job__meta">
 				<h3 class="job__role">{experience.role}</h3>
 				<h4 class="job__business">{experience.business}</h4>

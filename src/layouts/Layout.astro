@@ -109,5 +109,59 @@ const ogImageUrl = new URL(ogImage, "https://homer-developer.com").href;
 			<i class="fab fa-whatsapp"></i>
 		</a>
 		<Footer />
+		<script is:inline>
+			(function () {
+				var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+				if (!('IntersectionObserver' in window)) return;
+				document.documentElement.classList.add('anim');
+
+				var io = new IntersectionObserver(function (entries) {
+					entries.forEach(function (e) {
+						if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
+					});
+				}, { threshold: 0.15 });
+				document.querySelectorAll('[data-reveal]').forEach(function (el) { io.observe(el); });
+
+				function count(el) {
+					var end = +el.dataset.count, suf = el.dataset.suffix || '';
+					if (reduce) { el.textContent = end + suf; return; }
+					var t0 = performance.now(), dur = 1600;
+					(function tick(t) {
+						var p = Math.min((t - t0) / dur, 1);
+						el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))) + suf;
+						if (p < 1) requestAnimationFrame(tick);
+					})(t0);
+				}
+				var co = new IntersectionObserver(function (entries) {
+					entries.forEach(function (e) {
+						if (e.isIntersecting) { count(e.target); co.unobserve(e.target); }
+					});
+				}, { threshold: 0.6 });
+				document.querySelectorAll('[data-count]').forEach(function (el) { co.observe(el); });
+
+				document.querySelectorAll('[data-timeline]').forEach(function (tl) {
+					var steps = [].slice.call(tl.querySelectorAll('[data-step]'));
+					var n = steps.length, desktop = window.matchMedia('(min-width: 768px)');
+					function activate(i) {
+						for (var k = 0; k <= i; k++) steps[k].classList.add('is-active');
+						tl.style.setProperty('--p', i / (n - 1));
+						tl.style.setProperty('--pm', (i + 1) / n);
+					}
+					if (reduce) { activate(n - 1); return; }
+					var so = new IntersectionObserver(function (entries) {
+						entries.forEach(function (e) {
+							if (!e.isIntersecting) return;
+							if (desktop.matches) {
+								steps.forEach(function (s, i) { so.unobserve(s); setTimeout(function () { activate(i); }, i * 500); });
+							} else {
+								so.unobserve(e.target);
+								activate(steps.indexOf(e.target));
+							}
+						});
+					}, { rootMargin: '0px 0px -20% 0px', threshold: 0.3 });
+					steps.forEach(function (s) { so.observe(s); });
+				});
+			})();
+		</script>
 	</body>
 </html>

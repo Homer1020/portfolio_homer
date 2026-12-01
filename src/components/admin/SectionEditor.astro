@@ -1,0 +1,559 @@
+---
+/**
+ * Editor genérico de una sección de la landing (landing/content → <key>).
+ * El formulario se construye en el cliente a partir de `config`.
+ *
+ * blocks:
+ *  - { type:'fields', title, description?, fields:[{path,label,kind:'text'|'textarea'|'image',folder?,help?,full?}] }
+ *  - { type:'list', path, label, description? }                 → lista de strings
+ *  - { type:'repeater', path, label, description?, itemTitle, titleField, fields:[{name,label,kind:'text'|'textarea'|'number'|'icon'}], newItem }
+ */
+interface EditorConfig {
+	key: string
+	value: any
+	defaults: any
+	description?: string
+	previewUrl?: string
+	blocks: any[]
+}
+
+interface Props {
+	config: EditorConfig
+}
+
+const { config } = Astro.props
+---
+
+<div class="section-editor" id="section-editor" data-config={JSON.stringify(config)}>
+	<div class="section-editor__intro">
+		<p>{config.description}</p>
+		<a href="/" target="_blank" rel="noopener" class="button button--secondary-o button--sm" id="section-preview">
+			<i class="fa-solid fa-arrow-up-right-from-square"></i> Ver en el sitio
+		</a>
+	</div>
+
+	<form id="section-form" novalidate>
+		<div id="section-blocks"></div>
+
+		<div class="section-editor__bar">
+			<button type="button" class="button button--dark-o button--sm" id="section-reset">
+				<i class="fa-solid fa-rotate-left"></i> Restaurar valores por defecto
+			</button>
+			<div class="section-editor__bar-right">
+				<span class="section-editor__dirty" id="section-dirty" hidden>
+					<i class="fa-solid fa-circle"></i> Cambios sin guardar
+				</span>
+				<button type="submit" class="button button--primary button--sm" id="section-save" disabled>Guardar cambios</button>
+			</div>
+		</div>
+	</form>
+</div>
+
+<style is:global lang="scss">
+	@use '../../styles/mixins/theme' as theme;
+
+	.section-editor {
+		max-width: 900px;
+
+		&__intro {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 1.5rem;
+			margin-bottom: 2rem;
+
+			p {
+				font-size: 1.5rem;
+				margin: 0;
+				@include theme.theme-property('color', 'legendText');
+			}
+		}
+
+		&__bar {
+			position: sticky;
+			bottom: 0;
+			z-index: 5;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			gap: 1.2rem;
+			flex-wrap: wrap;
+			padding: 1.4rem 0;
+			@include theme.theme-property('background-color', 'bodyBg');
+			@include theme.theme-property('border-top', 'figureBorder');
+		}
+
+		&__bar-right {
+			display: flex;
+			align-items: center;
+			gap: 1.2rem;
+		}
+
+		&__dirty {
+			font-size: 1.3rem;
+			color: #f59e0b;
+			display: inline-flex;
+			align-items: center;
+			gap: .6rem;
+
+			i { font-size: .8rem; }
+		}
+	}
+
+	.se-card {
+		@include theme.theme-property('background-color', 'sectionBg');
+		@include theme.theme-property('border', 'figureBorder');
+		border-radius: 10px;
+		margin-bottom: 2rem;
+		overflow: hidden;
+
+		&__head {
+			padding: 1.8rem 2.2rem;
+			@include theme.theme-property('border-bottom', 'figureBorder');
+
+			h3 {
+				font-size: 1.7rem;
+				margin: 0;
+				@include theme.theme-property('color', 'headings');
+			}
+
+			p {
+				font-size: 1.3rem;
+				margin: .4rem 0 0;
+				@include theme.theme-property('color', 'legendText');
+			}
+		}
+
+		&__body { padding: 2.2rem; }
+	}
+
+	.se-grid {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 0 1.8rem;
+
+		.se-full { grid-column: 1 / -1; }
+
+		@media (max-width: 600px) { grid-template-columns: 1fr; }
+	}
+
+	.se-help {
+		display: block;
+		margin-top: .6rem;
+		font-size: 1.25rem;
+		@include theme.theme-property('color', 'legendText');
+	}
+
+	.se-icon-input {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+
+		> i {
+			flex: none;
+			width: 46px;
+			height: 46px;
+			display: grid;
+			place-items: center;
+			font-size: 1.8rem;
+			border-radius: 8px;
+			color: var(--primary);
+			@include theme.theme-property('background-color', 'contactBg');
+		}
+	}
+
+	.se-image {
+		display: flex;
+		gap: 1.6rem;
+		align-items: center;
+		flex-wrap: wrap;
+
+		&__preview {
+			width: 220px;
+			aspect-ratio: 3 / 2;
+			border-radius: 8px;
+			background: center / cover no-repeat;
+			@include theme.theme-property('background-color', 'contactBg');
+			@include theme.theme-property('border', 'figureBorder');
+		}
+
+		&__actions { display: flex; gap: .8rem; flex-wrap: wrap; }
+	}
+
+	.se-list-row {
+		display: flex;
+		gap: .8rem;
+		margin-bottom: 1rem;
+	}
+
+	.se-item {
+		border-radius: 8px;
+		margin-bottom: 1rem;
+		@include theme.theme-property('border', 'figureBorder');
+
+		&__head {
+			display: flex;
+			align-items: center;
+			gap: 1.2rem;
+			padding: 1.1rem 1.4rem;
+			cursor: pointer;
+			border-radius: 8px;
+			@include theme.theme-property('background-color', 'contactBg');
+		}
+
+		&__icon {
+			flex: none;
+			width: 36px;
+			height: 36px;
+			display: grid;
+			place-items: center;
+			font-size: 1.5rem;
+			border-radius: 8px;
+			color: var(--primary);
+			@include theme.theme-property('background-color', 'sectionBg');
+		}
+
+		&__title {
+			flex: 1;
+			min-width: 0;
+			font-size: 1.5rem;
+			font-weight: 600;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+			@include theme.theme-property('color', 'headings');
+
+			small {
+				font-weight: 400;
+				margin-right: .6rem;
+				@include theme.theme-property('color', 'legendText');
+			}
+		}
+
+		&__tools { display: flex; gap: .5rem; align-items: center; }
+
+		&__chevron { transition: transform .2s; font-size: 1.2rem; }
+
+		&__body { display: none; padding: 1.8rem 1.4rem .4rem; }
+
+		&.is-open &__body { display: block; }
+		&.is-open &__chevron { transform: rotate(180deg); }
+	}
+
+	.se-icon-btn {
+		width: 32px;
+		height: 32px;
+		border-radius: 6px;
+		cursor: pointer;
+		font-size: 1.2rem;
+		background: transparent;
+		@include theme.theme-property('color', 'articleText');
+		@include theme.theme-property('border', 'inputBorder');
+
+		&:disabled { opacity: .3; cursor: default; }
+		&:not(:disabled):hover { border-color: var(--primary); color: var(--primary); }
+		&--danger:not(:disabled):hover { border-color: var(--danger); color: var(--danger); }
+	}
+</style>
+
+<script>
+	import { doc, setDoc } from 'firebase/firestore'
+	import { db } from '../../config/firebase'
+	import Swal from 'sweetalert2'
+	import { setLoading } from '../../utils/adminUi'
+
+	const root = document.getElementById('section-editor') as HTMLElement
+	const cfg = JSON.parse(root.dataset.config || '{}')
+	const state: any = structuredClone(cfg.value)
+	let initial = JSON.stringify(state)
+	const $blocks = document.getElementById('section-blocks') as HTMLElement
+	const $save = document.getElementById('section-save') as HTMLButtonElement
+	const $dirty = document.getElementById('section-dirty') as HTMLElement
+	const openItems = new WeakSet<object>()
+
+	const getPath = (obj: any, path: string) => path.split('.').reduce((o, k) => o?.[k], obj)
+	const setPath = (obj: any, path: string, val: any) => {
+		const keys = path.split('.')
+		const last = keys.pop() as string
+		const target = keys.reduce((o, k) => (o[k] ??= {}), obj)
+		target[last] = val
+	}
+
+	const isDirty = () => JSON.stringify(state) !== initial
+	const refreshDirty = () => {
+		const d = isDirty()
+		$save.disabled = !d
+		$dirty.hidden = !d
+	}
+	root.addEventListener('input', () => setTimeout(refreshDirty))
+	root.addEventListener('click', () => setTimeout(refreshDirty))
+	window.addEventListener('beforeunload', (e) => {
+		if (isDirty()) e.preventDefault()
+	})
+
+	function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, any> = {}, children: (Node | string)[] = []) {
+		const node = document.createElement(tag)
+		for (const [k, v] of Object.entries(props)) {
+			if (k === 'class') node.className = v
+			else if (k === 'text') node.textContent = v
+			else if (k in node) (node as any)[k] = v
+			else node.setAttribute(k, String(v))
+		}
+		children.forEach((c) => node.append(c))
+		return node
+	}
+
+	function iconBtn(icon: string, title: string, onClick: () => void, extra = '', disabled = false) {
+		const b = el('button', { type: 'button', class: `se-icon-btn ${extra}`, title, disabled })
+		b.innerHTML = `<i class="${icon}"></i>`
+		b.addEventListener('click', (e) => {
+			e.stopPropagation()
+			onClick()
+		})
+		return b
+	}
+
+	function card(title: string, description?: string) {
+		const head = el('div', { class: 'se-card__head' }, [el('h3', { text: title })])
+		if (description) head.append(el('p', { text: description }))
+		const body = el('div', { class: 'se-card__body' })
+		return { root: el('section', { class: 'se-card' }, [head, body]), body }
+	}
+
+	function group(label: string, control: HTMLElement, help?: string, full = false) {
+		const g = el('div', { class: `group${full ? ' se-full' : ''}` }, [el('label', { class: 'label', text: label }), control])
+		if (help) g.append(el('small', { class: 'se-help', text: help }))
+		return g
+	}
+
+	function textField(label: string, value: any, kind: string, onInput: (v: any) => void, help?: string, full = false) {
+		const input: HTMLInputElement | HTMLTextAreaElement =
+			kind === 'textarea' ? el('textarea', { class: 'input', rows: 3 }) : el('input', { class: 'input', type: kind === 'number' ? 'number' : 'text' })
+		input.value = value ?? ''
+		input.addEventListener('input', () => onInput(kind === 'number' ? Number(input.value) : input.value))
+		return group(label, input, help, full || kind === 'textarea')
+	}
+
+	function iconField(label: string, value: string, onInput: (v: string) => void, onPreview?: (v: string) => void) {
+		const i = el('i', { class: value || 'fas fa-question' })
+		const input = el('input', { class: 'input', type: 'text', placeholder: 'fas fa-code' })
+		input.value = value ?? ''
+		input.addEventListener('input', () => {
+			i.className = input.value || 'fas fa-question'
+			onInput(input.value)
+			onPreview?.(input.value)
+		})
+		const help = el('small', { class: 'se-help' })
+		help.innerHTML = 'Clase de <a href="https://fontawesome.com/search?o=r&m=free" target="_blank" rel="noopener">Font Awesome</a>, ej. <code>fas fa-rocket</code>'
+		const g = group(label, el('div', { class: 'se-icon-input' }, [i, input]))
+		g.append(help)
+		return g
+	}
+
+	function imageField(label: string, path: string, folder: string, help?: string, ratio?: string) {
+		const preview = el('div', { class: 'se-image__preview' })
+		if (ratio) preview.style.aspectRatio = ratio.replace(':', ' / ')
+		const setPreview = (url: string) => (preview.style.backgroundImage = url ? `url('${url}')` : '')
+		setPreview(getPath(state, path))
+
+		const file = el('input', { type: 'file', accept: 'image/*', hidden: true })
+		const upload = el('button', { type: 'button', class: 'button button--secondary-o button--sm' })
+		upload.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> <span>Subir imagen</span>'
+		upload.addEventListener('click', () => file.click())
+
+		const reset = el('button', { type: 'button', class: 'button button--dark-o button--sm', text: 'Por defecto' })
+		reset.addEventListener('click', () => {
+			const d = getPath(cfg.defaults, path) ?? ''
+			setPath(state, path, d)
+			setPreview(d)
+		})
+
+		file.addEventListener('change', async () => {
+			const f = file.files?.[0]
+			if (!f) return
+			const span = upload.querySelector('span') as HTMLElement
+			span.textContent = 'Subiendo...'
+			upload.disabled = true
+			try {
+				const fd = new FormData()
+				fd.append('file', f)
+				fd.append('folder', folder)
+				const res = await fetch('/api/admin/upload-image', { method: 'POST', body: fd })
+				if (!res.ok) throw new Error(await res.text())
+				const data = await res.json()
+				setPath(state, path, data.url)
+				setPreview(data.url)
+				refreshDirty()
+			} catch (e) {
+				console.error(e)
+				Swal.fire({ icon: 'error', title: 'Error al subir la imagen', confirmButtonColor: 'var(--primary)' })
+			} finally {
+				span.textContent = 'Subir imagen'
+				upload.disabled = false
+				file.value = ''
+			}
+		})
+
+		const control = el('div', { class: 'se-image' }, [preview, el('div', { class: 'se-image__actions' }, [upload, reset, file])])
+		return group(label, control, help, true)
+	}
+
+	function renderFields(block: any) {
+		const c = card(block.title, block.description)
+		const grid = el('div', { class: 'se-grid' })
+		for (const f of block.fields) {
+			if (f.kind === 'image') grid.append(imageField(f.label, f.path, f.folder || 'landing', f.help, f.ratio))
+			else grid.append(textField(f.label, getPath(state, f.path), f.kind, (v) => setPath(state, f.path, v), f.help, f.full))
+		}
+		c.body.append(grid)
+		return c.root
+	}
+
+	function renderList(block: any) {
+		const c = card(block.label, block.description)
+		const holder = el('div')
+		const draw = () => {
+			const arr: string[] = getPath(state, block.path) ?? []
+			holder.innerHTML = ''
+			arr.forEach((val, i) => {
+				const input = el('input', { class: 'input', type: 'text', placeholder: 'Escribe un punto…' })
+				input.value = val
+				input.addEventListener('input', () => (arr[i] = input.value))
+				holder.append(
+					el('div', { class: 'se-list-row' }, [
+						input,
+						iconBtn('fa-solid fa-trash', 'Eliminar', () => { arr.splice(i, 1); draw() }, 'se-icon-btn--danger'),
+					]),
+				)
+			})
+		}
+		const add = el('button', { type: 'button', class: 'button button--secondary-o button--sm', text: '+ Añadir punto' })
+		add.addEventListener('click', () => {
+			const arr = getPath(state, block.path) ?? []
+			arr.push('')
+			setPath(state, block.path, arr)
+			draw()
+		})
+		c.body.append(holder, add)
+		draw()
+		return c.root
+	}
+
+	function renderRepeater(block: any) {
+		const c = card(block.label, block.description)
+		const holder = el('div')
+		const iconField_ = block.fields.find((f: any) => f.kind === 'icon')?.name
+
+		const draw = () => {
+			const arr: any[] = getPath(state, block.path) ?? []
+			holder.innerHTML = ''
+			arr.forEach((item, i) => {
+				if (arr.length === 1) openItems.add(item)
+				const wrap = el('div', { class: `se-item${openItems.has(item) ? ' is-open' : ''}` })
+
+				const iconBox = el('span', { class: 'se-item__icon' }, [el('i', { class: (iconField_ && item[iconField_]) || 'fas fa-circle' })])
+				const title = el('div', { class: 'se-item__title' })
+				const setTitle = () => {
+					title.innerHTML = ''
+					title.append(el('small', { text: `${i + 1}.` }), item[block.titleField] || `${block.itemTitle} sin título`)
+				}
+				setTitle()
+
+				const head = el('div', { class: 'se-item__head' }, [
+					iconBox,
+					title,
+					el('div', { class: 'se-item__tools' }, [
+						iconBtn('fa-solid fa-arrow-up', 'Subir', () => { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; draw() }, '', i === 0),
+						iconBtn('fa-solid fa-arrow-down', 'Bajar', () => { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; draw() }, '', i === arr.length - 1),
+						iconBtn('fa-solid fa-trash', 'Eliminar', () => { arr.splice(i, 1); draw() }, 'se-icon-btn--danger'),
+						el('i', { class: 'fa-solid fa-chevron-down se-item__chevron' }),
+					]),
+				])
+				head.addEventListener('click', () => {
+					wrap.classList.toggle('is-open')
+					wrap.classList.contains('is-open') ? openItems.add(item) : openItems.delete(item)
+				})
+
+				const grid = el('div', { class: 'se-grid' })
+				for (const f of block.fields) {
+					if (f.kind === 'icon') {
+						grid.append(iconField(f.label, item[f.name], (v) => (item[f.name] = v), (v) => ((iconBox.firstChild as HTMLElement).className = v || 'fas fa-circle')))
+					} else {
+						grid.append(
+							textField(f.label, item[f.name], f.kind, (v) => {
+								item[f.name] = v
+								if (f.name === block.titleField) setTitle()
+							}),
+						)
+					}
+				}
+				wrap.append(head, el('div', { class: 'se-item__body' }, [grid]))
+				holder.append(wrap)
+			})
+		}
+
+		const add = el('button', { type: 'button', class: 'button button--secondary-o button--sm', text: `+ Añadir ${block.itemTitle.toLowerCase()}` })
+		add.addEventListener('click', () => {
+			const arr = getPath(state, block.path) ?? []
+			const item = structuredClone(block.newItem)
+			openItems.add(item)
+			arr.push(item)
+			setPath(state, block.path, arr)
+			draw()
+		})
+		c.body.append(holder, add)
+		draw()
+		return c.root
+	}
+
+	function renderAll() {
+		$blocks.innerHTML = ''
+		for (const block of cfg.blocks) {
+			if (block.type === 'fields') $blocks.append(renderFields(block))
+			else if (block.type === 'list') $blocks.append(renderList(block))
+			else if (block.type === 'repeater') $blocks.append(renderRepeater(block))
+		}
+		refreshDirty()
+	}
+	renderAll()
+
+	;(document.getElementById('section-preview') as HTMLAnchorElement).href = cfg.previewUrl || '/'
+
+	document.getElementById('section-reset')?.addEventListener('click', async () => {
+		const r = await Swal.fire({
+			title: '¿Restaurar valores por defecto?',
+			text: 'Se cargarán los textos originales en el formulario. Debes guardar para aplicarlo.',
+			icon: 'question',
+			showCancelButton: true,
+			confirmButtonText: 'Restaurar',
+			cancelButtonText: 'Cancelar',
+			confirmButtonColor: 'var(--primary)',
+		})
+		if (!r.isConfirmed) return
+		Object.keys(state).forEach((k) => delete state[k])
+		Object.assign(state, structuredClone(cfg.defaults))
+		renderAll()
+	})
+
+	document.getElementById('section-form')?.addEventListener('submit', async (e) => {
+		e.preventDefault()
+		setLoading($save, true)
+		try {
+			for (const b of cfg.blocks) {
+				if (b.type === 'list') {
+					const arr: string[] = getPath(state, b.path) ?? []
+					setPath(state, b.path, arr.map((s) => s.trim()).filter(Boolean))
+				}
+			}
+			await setDoc(doc(db, 'landing', 'content'), { [cfg.key]: state }, { merge: true })
+			initial = JSON.stringify(state)
+			await Swal.fire({ title: 'Sección actualizada.', icon: 'success', confirmButtonColor: 'var(--secondary)' })
+			window.location.reload()
+		} catch (err) {
+			console.error(err)
+			Swal.fire({ title: 'Error al guardar.', icon: 'error', confirmButtonColor: 'var(--primary)' })
+			setLoading($save, false)
+			refreshDirty()
+		}
+	})
+</script>

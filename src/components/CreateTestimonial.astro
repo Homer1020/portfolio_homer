@@ -6,7 +6,9 @@ import Textarea from "./Form/Textarea.astro"
 const { title, text } = Astro.props
 ---
 <section class="section-banner">
-  <div class="section-banner__content">
+  <span class="deco deco--ring deco--tl" aria-hidden="true" style="border-color:#fff"></span>
+  <span class="deco deco--ring deco--br" aria-hidden="true" style="border-color:#fff"></span>
+  <div class="section-banner__content" data-reveal>
     <h2 class="section-banner__title">{ title }</h2>
     <p>{ text }</p>
     <button role="button" class="button button--light-o" id="testimonial-button">
@@ -62,6 +64,8 @@ const { title, text } = Astro.props
 
 <style>
   .section-banner {
+    position: relative;
+    overflow: hidden;
     padding: 10rem 0;
     background-color: var(--primary);
     background-image:

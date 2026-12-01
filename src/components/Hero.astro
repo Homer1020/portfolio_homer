@@ -22,9 +22,11 @@ const linksToRender = socialLinks && socialLinks.length > 0 ? socialLinks : [
 ]
 ---
 
-<div class="hero">
+<div class="hero section-deco-wrap">
+  <span class="deco deco--dots deco--tl" aria-hidden="true"></span>
+  <span class="deco deco--blob deco--r" aria-hidden="true"></span>
   <div class="container container--sm">
-    <div>
+    <div data-reveal>
       <p class="badge">{badge}</p>
       <h1 class="hero__title">{title}</h1>
       <p class="hero__subtitle" set:html={subtitleHtml} />
@@ -40,7 +42,10 @@ const linksToRender = socialLinks && socialLinks.length > 0 ? socialLinks : [
         </a>
       ))}
     </div>
-    <div>
+    <div class="hero__media" data-reveal style="--delay:.15s">
+      <span class="hero__chip hero__chip--a" aria-hidden="true"><i class="fas fa-code"></i></span>
+      <span class="hero__chip hero__chip--b" aria-hidden="true"><i class="fas fa-bolt"></i></span>
+      <span class="hero__chip hero__chip--c" aria-hidden="true"><i class="fas fa-layer-group"></i></span>
       <div
         class="hero__img"
         style={image ? `background-image: url('${image}');` : undefined}
