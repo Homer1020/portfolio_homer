@@ -2,10 +2,21 @@
   font-size: 1.7rem;
   margin: 0;
   color: var(--primary);
-  margin-bottom: .5rem;
-  font-weight: normal;
+  margin-bottom: .8rem;
   font-family: "Poppins", sans-serif;
   letter-spacing: 1px;
   font-weight: bold;
   text-transform: uppercase;
+}
+
+.badge + h2,
+.p-section > .container > h2 {
+  font-size: clamp(2.8rem, 3.2vw, 3.6rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.l-about__info h2 {
+  font-size: clamp(2.6rem, 2.7vw, 3.3rem);
+  line-height: 1.22;
 }

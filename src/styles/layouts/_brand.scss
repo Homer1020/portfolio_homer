@@ -368,25 +368,6 @@
   }
 }
 
-// ---------- Habilidades ----------
-.l-stack__item {
-  figure {
-    transition: transform .3s ease;
-  }
-
-  img {
-    transition: transform .3s ease;
-  }
-
-  &:hover figure {
-    transform: translateY(-5px);
-  }
-
-  &:hover img {
-    transform: scale(1.15);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .job.is-visible::after {
     animation: none;

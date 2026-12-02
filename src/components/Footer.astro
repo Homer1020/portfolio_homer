@@ -1,25 +1,131 @@
+---
+const prefix = Astro.url.pathname === '/' ? '' : '/'
+const year = new Date().getFullYear()
+---
+
 <footer class="site-footer">
+  <div class="site-footer__accent" aria-hidden="true"></div>
   <div class="container">
-    <img src="/assets/img/logo-white.svg" alt="Logo blanco">
-    <p>Todos los derechos reservados a Homer Moncayo {new Date().getFullYear()} &copy;</p>
+    <div class="site-footer__main">
+      <a href="/" class="site-footer__brand" aria-label="Inicio">
+        <img src="/assets/img/logo-white.svg" alt="Logo Homer Developer">
+      </a>
+      <nav class="site-footer__nav" aria-label="Enlaces del pie de página">
+        <a href={`${prefix}#sobre-mi`}>Sobre mí</a>
+        <a href={`${prefix}#servicios`}>Servicios</a>
+        <a href={`${prefix}#habilidades`}>Habilidades</a>
+        <a href={`${prefix}#portafolio`}>Proyectos</a>
+        <a href={`${prefix}#contacto`}>Contacto</a>
+      </nav>
+      <a href="#" class="site-footer__top" aria-label="Volver arriba" title="Volver arriba">
+        <i class="fas fa-arrow-up"></i>
+      </a>
+    </div>
+    <div class="site-footer__bottom">
+      <p>Todos los derechos reservados &copy; {year} Homer Moncayo</p>
+    </div>
   </div>
 </footer>
 
 <style>
-  img {
-    width: 150px;
-    margin-bottom: 1.5rem;
-    opacity: .9;
-  }
   .site-footer {
-    padding: 4rem 0;
-    background-color: #111;
-    color: #eee;
+    position: relative;
+    padding: 4.5rem 0 3rem;
+    background: radial-gradient(ellipse 70% 100% at 50% 0%, rgba(15, 129, 199, 0.12), transparent 70%), #0b0f19;
+    color: #cbd5e1;
+  }
+
+  .site-footer__accent {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 5%, var(--primary) 35%, var(--secondary) 65%, transparent 95%);
+    opacity: 0.75;
+  }
+
+  .site-footer__main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2.2rem;
+    padding-bottom: 2.8rem;
+  }
+
+  .site-footer__brand {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .site-footer__brand img {
+    width: 140px;
+    opacity: 0.92;
+    transition: opacity .2s ease;
+  }
+
+  .site-footer__brand:hover img {
+    opacity: 1;
+  }
+
+  .site-footer__nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.2rem 2.4rem;
+  }
+
+  .site-footer__nav a {
+    font-family: "Poppins", sans-serif;
+    font-size: 1.45rem;
+    color: #94a3b8;
+    text-decoration: none;
+    transition: color .2s ease;
+  }
+
+  .site-footer__nav a:hover {
+    color: #fff;
+  }
+
+  .site-footer__top {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    color: #cbd5e1;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+    text-decoration: none;
+    font-size: 1.4rem;
+    transition: border-color .2s ease, background-color .2s ease, color .2s ease, transform .2s ease;
+  }
+
+  .site-footer__top:hover {
+    color: #fff;
+    border-color: var(--primary);
+    background: rgba(15, 129, 199, 0.22);
+    transform: translateY(-2px);
+  }
+
+  .site-footer__bottom {
+    padding-top: 2.2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
     text-align: center;
   }
-  p {
+
+  .site-footer__bottom p {
     font-family: "Poppins", sans-serif;
-    font-size: 1.5rem;
+    font-size: 1.35rem;
+    color: #64748b;
     margin: 0;
+  }
+
+  @media (min-width: 992px) {
+    .site-footer__main {
+      flex-direction: row;
+      justify-content: space-between;
+    }
   }
 </style>

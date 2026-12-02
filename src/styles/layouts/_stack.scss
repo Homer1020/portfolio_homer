@@ -1,82 +1,148 @@
 @use '../mixins/theme' as theme;
 
 .l-stack-groups {
-  margin-top: 5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 4rem;
+  margin-top: 4.5rem;
+  display: grid;
+  gap: 2.4rem;
+
+  @media screen and (min-width: 992px) {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2.6rem;
+  }
 }
 
 .l-stack-group {
-  display: grid;
-  gap: 1.6rem;
-  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 2.4rem;
+  border-radius: 16px;
+  @include theme.theme-property('background-color', 'sectionBg');
+  @include theme.theme-property('border', 'figureBorder');
+  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.12);
+  transition: border-color .25s ease, box-shadow .25s ease;
+
+  &:hover {
+    @include theme.themed-property('border-color', rgba(15, 129, 199, 0.25), rgba(25, 148, 224, 0.35));
+    box-shadow: 0 14px 34px -16px rgba(15, 129, 199, 0.18);
+  }
 
   @media screen and (min-width: 992px) {
-    grid-template-columns: 220px 1fr;
-    gap: 3rem;
+    padding: 2.8rem;
+
+    &:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.2rem;
+    padding-bottom: 1.4rem;
+    @include theme.themed-property('border-bottom', 1px solid rgba(0, 0, 0, 0.06), 1px solid rgba(255, 255, 255, 0.07));
   }
 
   &__title {
     display: flex;
     align-items: center;
-    gap: 1.2rem;
+    gap: 1.1rem;
     margin: 0;
-    font-size: 1.4rem;
-    letter-spacing: 0.15em;
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    @include theme.theme-property(color, legendText);
+    @include theme.theme-property('color', 'headings');
 
     &::before {
       content: '';
       width: 4px;
-      height: 2.4rem;
+      height: 2rem;
       border-radius: 4px;
       background: linear-gradient(180deg, var(--primary), var(--secondary));
     }
   }
+
+  &__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.6rem;
+    height: 2.6rem;
+    padding: 0 .8rem;
+    border-radius: 99px;
+    font-family: "Poppins", sans-serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--primary);
+    @include theme.themed-property('background-color', rgba(15, 129, 199, 0.1), rgba(25, 148, 224, 0.16));
+  }
 }
 
 .l-stack {
-  margin-top: 5rem;
   list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 1.1rem;
 
-  figure {
-    padding: 2rem 0;
-  }
-
-  figcaption {
-    font-size: 1.4rem;
-    font-weight: normal;
-  }
-
-  @media screen and (min-width: 992px) {
-    gap: 3rem;
-  }
-
-  &--group {
-    margin-top: 0;
-    gap: 1.6rem;
-    grid-template-columns: repeat(auto-fill, minmax(96px, 114px));
-    justify-content: start;
-
-    @media screen and (min-width: 992px) {
-      gap: 2rem;
-    }
+  &--flat {
+    margin-top: 4.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 1.4rem;
   }
 
   &__item {
-    flex-basis: 105px;
-    flex-shrink: 0;
+    display: flex;
+  }
+
+  &__tile {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    padding: 1rem 1.5rem;
+    border-radius: 10px;
+    @include theme.theme-property('background-color', 'contactBg');
+    @include theme.theme-property('border', 'figureBorder');
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      @include theme.themed-property('border-color', rgba(15, 129, 199, 0.35), rgba(25, 148, 224, 0.45));
+      box-shadow: 0 8px 18px -10px rgba(15, 129, 199, 0.35);
+    }
+
+    &:hover .l-stack__icon img {
+      transform: scale(1.1);
+    }
+  }
+
+  &__icon {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.6rem;
+    height: 2.6rem;
 
     img {
-      height: 30px;
-      max-width: 50px;
-      margin-bottom: 1rem;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      transition: transform .2s ease;
     }
+  }
+
+  &__name {
+    font-family: "Poppins", sans-serif;
+    font-size: 1.45rem;
+    font-weight: 500;
+    line-height: 1.2;
+    @include theme.theme-property('color', 'headings');
   }
 
   &__img--dark {

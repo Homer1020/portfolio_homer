@@ -79,46 +79,53 @@ const isFlat = groups.length === 1 && groups[0].slug === 'uncategorized'
 
 {
   isFlat ? (
-    <ul class="l-stack">
+    <ul class="l-stack l-stack--flat">
       {stacks.map(({ path, darkPath, tech }, i) => (
-        <li class="l-stack__item" data-reveal style={`--delay:${(i % 10) * 0.05}s`}>
-          <figure>
-            {darkPath ? (
-              <>
-                <img src={path} alt={tech} class="l-stack__img--light" />
-                <img src={darkPath} alt={tech} class="l-stack__img--dark" />
-              </>
-            ) : (
-              <img src={path} alt={tech} />
-            )}
-            <figcaption>{tech}</figcaption>
-          </figure>
+        <li class="l-stack__item" data-reveal style={`--delay:${(i % 10) * 0.04}s`}>
+          <div class="l-stack__tile">
+            <span class="l-stack__icon">
+              {darkPath ? (
+                <>
+                  <img src={path} alt={tech} class="l-stack__img--light" loading="lazy" />
+                  <img src={darkPath} alt={tech} class="l-stack__img--dark" loading="lazy" />
+                </>
+              ) : (
+                <img src={path} alt={tech} loading="lazy" />
+              )}
+            </span>
+            <span class="l-stack__name">{tech}</span>
+          </div>
         </li>
       ))}
     </ul>
   ) : (
     <div class="l-stack-groups">
-      {groups.map(group => (
-        <div class="l-stack-group">
-          <h3 class="l-stack-group__title">{group.name}</h3>
+      {groups.map((group, gi) => (
+        <article class="l-stack-group" data-reveal style={`--delay:${(gi % 4) * 0.08}s`}>
+          <div class="l-stack-group__head">
+            <h3 class="l-stack-group__title">{group.name}</h3>
+            <span class="l-stack-group__count">{group.items.length}</span>
+          </div>
           <ul class="l-stack l-stack--group">
-            {group.items.map(({ path, darkPath, tech }, i) => (
-              <li class="l-stack__item" data-reveal style={`--delay:${(i % 8) * 0.06}s`}>
-                <figure>
-                  {darkPath ? (
-                    <>
-                      <img src={path} alt={tech} class="l-stack__img--light" />
-                      <img src={darkPath} alt={tech} class="l-stack__img--dark" />
-                    </>
-                  ) : (
-                    <img src={path} alt={tech} />
-                  )}
-                  <figcaption>{tech}</figcaption>
-                </figure>
+            {group.items.map(({ path, darkPath, tech }) => (
+              <li class="l-stack__item">
+                <div class="l-stack__tile">
+                  <span class="l-stack__icon">
+                    {darkPath ? (
+                      <>
+                        <img src={path} alt={tech} class="l-stack__img--light" loading="lazy" />
+                        <img src={darkPath} alt={tech} class="l-stack__img--dark" loading="lazy" />
+                      </>
+                    ) : (
+                      <img src={path} alt={tech} loading="lazy" />
+                    )}
+                  </span>
+                  <span class="l-stack__name">{tech}</span>
+                </div>
               </li>
             ))}
           </ul>
-        </div>
+        </article>
       ))}
     </div>
   )
