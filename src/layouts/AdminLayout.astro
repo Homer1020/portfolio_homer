@@ -102,55 +102,59 @@ const isInGroup = (item: NavItem) =>
 			rel="stylesheet"
 			href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
 		/>
-		<title>{title} · Admin</title>
+		<title>{title} | Admin</title>
 	</head>
 	<body>
 		<div class="admin">
 			<aside class="admin-sidebar" id="admin-sidebar">
 				<span class="admin-sidebar__logo">Admin Panel</span>
 				<nav>
-					{
-						navItems.map((item) =>
-							item.children ? (
-								<div
-									class:list={[
-										"admin-sidebar__group",
-										{ "is-open": isInGroup(item) },
-									]}
+					{navItems.map((item) =>
+						item.children ? (
+							<div
+								class:list={[
+									"admin-sidebar__group",
+									{ "is-open": isInGroup(item) },
+								]}
+							>
+								<button
+									type="button"
+									class="admin-sidebar__group-toggle"
+									aria-expanded={
+										isInGroup(item) ? "true" : "false"
+									}
 								>
-									<button
-										type="button"
-										class="admin-sidebar__group-toggle"
-										aria-expanded={isInGroup(item) ? "true" : "false"}
-									>
-										<span>{item.label}</span>
-										<i class="fa-solid fa-chevron-down" />
-									</button>
-									<div class="admin-sidebar__sub">
-										{item.children.map((child) => (
-											<a
-												href={child.href}
-												class:list={[
-													{ "is-active": child.href === currentPath },
-												]}
-											>
-												{child.label}
-											</a>
-										))}
-									</div>
+									<span>{item.label}</span>
+									<i class="fa-solid fa-chevron-down" />
+								</button>
+								<div class="admin-sidebar__sub">
+									{item.children.map((child) => (
+										<a
+											href={child.href}
+											class:list={[
+												{
+													"is-active":
+														child.href ===
+														currentPath,
+												},
+											]}
+										>
+											{child.label}
+										</a>
+									))}
 								</div>
-							) : (
-								<a
-									href={item.href}
-									class:list={[
-										{ "is-active": item.href === currentPath },
-									]}
-								>
-									{item.label}
-								</a>
-							),
-						)
-					}
+							</div>
+						) : (
+							<a
+								href={item.href}
+								class:list={[
+									{ "is-active": item.href === currentPath },
+								]}
+							>
+								{item.label}
+							</a>
+						),
+					)}
 					<hr class="admin-sidebar__divider" />
 					<a
 						href="/"

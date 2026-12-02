@@ -1,61 +1,90 @@
 ---
-import Layout from '../layouts/Layout.astro'
-import Hero from '../components/Hero.astro'
-import Stack from '../components/Stack.astro'
-import Portfolio from '../components/Portfolio.astro'
-import Testimonials from '../components/Testimonials.astro'
-import ContactForm from '../components/ContactForm.astro'
-import Experience from '../components/Experience.astro'
-import Services from '../components/home/Services.astro'
-import Stats from '../components/home/Stats.astro'
-import WhyMe from '../components/home/WhyMe.astro'
-import Process from '../components/home/Process.astro'
-import SectionBanner from '../components/CreateTestimonial.astro'
+import Layout from "../layouts/Layout.astro";
+import Hero from "../components/Hero.astro";
+import Stack from "../components/Stack.astro";
+import Portfolio from "../components/Portfolio.astro";
+import Testimonials from "../components/Testimonials.astro";
+import ContactForm from "../components/ContactForm.astro";
+import Experience from "../components/Experience.astro";
+import Services from "../components/home/Services.astro";
+import Stats from "../components/home/Stats.astro";
+import WhyMe from "../components/home/WhyMe.astro";
+import Process from "../components/home/Process.astro";
+import SectionBanner from "../components/CreateTestimonial.astro";
 
-import { getFirestore } from 'firebase-admin/firestore'
-import type { HeroContent, AboutContent } from '../types'
-import { mergeSection, servicesDefaults, statsDefaults, whyMeDefaults, processDefaults } from '../data/landingDefaults'
+import { getFirestore } from "firebase-admin/firestore";
+import type { HeroContent, AboutContent } from "../types";
+import {
+	mergeSection,
+	servicesDefaults,
+	statsDefaults,
+	whyMeDefaults,
+	processDefaults,
+} from "../data/landingDefaults";
 
-const db = getFirestore()
-const landingSnap = await db.collection('landing').doc('content').get()
-const landingData = landingSnap.data() ?? {}
+const db = getFirestore();
+const landingSnap = await db.collection("landing").doc("content").get();
+const landingData = landingSnap.data() ?? {};
 
-const cvUrl = landingData.cvUrl || '/Homer-Moncayo.pdf'
+const cvUrl = landingData.cvUrl || "/Homer-Moncayo.pdf";
 
 // Visibilidad de testimonios (admin). Por defecto visibles.
-const visibility = landingData.testimonialsVisibility ?? {}
+const visibility = landingData.testimonialsVisibility ?? {};
 const publishedTestimonials = (
-	await db.collection('testimonials').where('published', '==', true).count().get()
-).data().count
-const showTestimonials = visibility.showSection !== false && publishedTestimonials > 0
-const showCta = visibility.showCta !== false
+	await db
+		.collection("testimonials")
+		.where("published", "==", true)
+		.count()
+		.get()
+).data().count;
+const showTestimonials =
+	visibility.showSection !== false && publishedTestimonials > 0;
+const showCta = visibility.showCta !== false;
 
 const hero: HeroContent = {
-	badge: landingData.hero?.badge || 'Hola! yo soy',
-	title: landingData.hero?.title || 'Homer Moncayo',
-	subtitleHtml: landingData.hero?.subtitleHtml || 'Un competente <strong>Programador web FullStack</strong>, apacionado por el mundo del software y con más de 5 años de experiencia.',
-	image: landingData.hero?.image || '',
+	badge: landingData.hero?.badge || "Hola! yo soy",
+	title: landingData.hero?.title || "Homer Moncayo",
+	subtitleHtml:
+		landingData.hero?.subtitleHtml ||
+		"Un competente <strong>Programador web FullStack</strong>, apacionado por el mundo del software y con más de 5 años de experiencia.",
+	image: landingData.hero?.image || "",
 	socialLinks: landingData.hero?.socialLinks || [
-		{ label: 'LinkedIn', url: 'https://www.linkedin.com/in/homer-moncayo', icon: 'fab fa-linkedin' },
-		{ label: 'GitHub', url: 'https://github.com/Homer1020/', icon: 'fab fa-github' },
-		{ label: 'CodePen', url: 'https://codepen.io/homer-moncayo', icon: 'fab fa-codepen' },
+		{
+			label: "LinkedIn",
+			url: "https://www.linkedin.com/in/homer-moncayo",
+			icon: "fab fa-linkedin",
+		},
+		{
+			label: "GitHub",
+			url: "https://github.com/Homer1020/",
+			icon: "fab fa-github",
+		},
+		{
+			label: "CodePen",
+			url: "https://codepen.io/homer-moncayo",
+			icon: "fab fa-codepen",
+		},
 	],
-}
+};
 
 const about: AboutContent = {
-	badge: landingData.about?.badge || 'Sobre mi',
-	title: landingData.about?.title || 'Un creador de software limpio, moderno y escalable para la web y móviles.',
-	image: landingData.about?.image || '/assets/img/developer.svg',
-	bodyHtml: landingData.about?.bodyHtml || '<p>Soy un programador web FullStack especializado en el área del FrontEnd. Incursioné en el mundo de la programación a los 16 años de edad y quedé fascinado. Mi capacidad para entender y resolver temas complejos me ayudó a convertirme en un programador competente a día de hoy.</p><p>Soy un experto en la creación de interfaces de usuario intuitivas, adaptables a dispositivos y amigables al SEO. Me destaco por brindar servicios de calidad y poner esmero en mis desarrollos. Soy muy comprometido con mi trabajo y trato de dar un esfuerzo adicional en cada proyecto que emprendo.</p>',
-}
+	badge: landingData.about?.badge || "Sobre mi",
+	title:
+		landingData.about?.title ||
+		"Un creador de software limpio, moderno y escalable para la web y móviles.",
+	image: landingData.about?.image || "/assets/img/developer.svg",
+	bodyHtml:
+		landingData.about?.bodyHtml ||
+		"<p>Soy un programador web FullStack especializado en el área del FrontEnd. Incursioné en el mundo de la programación a los 16 años de edad y quedé fascinado. Mi capacidad para entender y resolver temas complejos me ayudó a convertirme en un programador competente a día de hoy.</p><p>Soy un experto en la creación de interfaces de usuario intuitivas, adaptables a dispositivos y amigables al SEO. Me destaco por brindar servicios de calidad y poner esmero en mis desarrollos. Soy muy comprometido con mi trabajo y trato de dar un esfuerzo adicional en cada proyecto que emprendo.</p>",
+};
 
-const services = mergeSection(servicesDefaults, landingData.services)
-const stats = mergeSection(statsDefaults, landingData.stats)
-const whyMe = mergeSection(whyMeDefaults, landingData.whyMe)
-const processContent = mergeSection(processDefaults, landingData.process)
+const services = mergeSection(servicesDefaults, landingData.services);
+const stats = mergeSection(statsDefaults, landingData.stats);
+const whyMe = mergeSection(whyMeDefaults, landingData.whyMe);
+const processContent = mergeSection(processDefaults, landingData.process);
 ---
 
-<Layout title="Homer Developer">
+<Layout title="Inicio">
 	<Fragment slot="head">
 		<!-- OWL CAROUSEL -->
 		<link rel="stylesheet" href="/assets/css/owl.carousel.min.css" />
@@ -73,13 +102,17 @@ const processContent = mergeSection(processDefaults, landingData.process)
 		<span class="deco deco--ring deco--tr" aria-hidden="true"></span>
 		<div class="container">
 			<div class="l-about__media framed" data-reveal>
-				<img src={about.image} alt="">
+				<img src={about.image} alt="" />
 			</div>
 			<div class="l-about__info" data-reveal style="--delay:.15s">
 				<p class="badge">{about.badge}</p>
 				<h2>{about.title}</h2>
 				<div class="l-about__body" set:html={about.bodyHtml} />
-				<a href={cvUrl} target="_blank" class="button button--secondary-o">
+				<a
+					href={cvUrl}
+					target="_blank"
+					class="button button--secondary-o"
+				>
 					Descargar CV
 					<i class="far fa-file-pdf"></i>
 				</a>
@@ -95,7 +128,9 @@ const processContent = mergeSection(processDefaults, landingData.process)
 	<section class="p-section bg-white section-deco-wrap">
 		<span class="deco deco--dots deco--tr" aria-hidden="true"></span>
 		<div class="container container--sm">
-			<h2 class="text-center" data-reveal>Experiencia laboral</h2>
+			<h2 class="text-center" data-reveal>
+				Experiencia laboral
+			</h2>
 			<div class="separator" data-reveal style="--delay:.1s">
 				<i class="fa fa-briefcase"></i>
 			</div>
@@ -106,8 +141,12 @@ const processContent = mergeSection(processDefaults, landingData.process)
 	<section class="p-section section-deco-wrap" id="habilidades">
 		<span class="deco deco--blob deco--l" aria-hidden="true"></span>
 		<div class="container">
-			<p class="badge text-center" data-reveal>Habilidades</p>
-			<h2 class="text-center" data-reveal style="--delay:.1s">Mis lenguajes y frameworks.</h2>
+			<p class="badge text-center" data-reveal>
+				Habilidades
+			</p>
+			<h2 class="text-center" data-reveal style="--delay:.1s">
+				Mis lenguajes y frameworks.
+			</h2>
 			<Stack />
 		</div>
 	</section>
@@ -115,8 +154,12 @@ const processContent = mergeSection(processDefaults, landingData.process)
 	<section class="p-section bg-white section-deco-wrap" id="portafolio">
 		<span class="deco deco--ring deco--bl" aria-hidden="true"></span>
 		<div class="container">
-			<p class="badge" data-reveal>Portfolio</p>
-			<h2 data-reveal style="--delay:.1s">Algunos de mis proyectos</h2>
+			<p class="badge" data-reveal>
+				Portfolio
+			</p>
+			<h2 data-reveal style="--delay:.1s">
+				Algunos de mis proyectos
+			</h2>
 
 			<Portfolio />
 		</div>
@@ -126,9 +169,15 @@ const processContent = mergeSection(processDefaults, landingData.process)
 		<section class="p-section section-deco-wrap" id="testimonios">
 			<span class="deco deco--dots deco--tl" aria-hidden="true"></span>
 			<div class="container container-sm testimonials">
-				<p class="badge text-center" data-reveal>Testimonios</p>
-				<h2 class="text-center" data-reveal style="--delay:.1s">Lo que las personas opinan de mi</h2>
-				<div data-reveal style="--delay:.2s"><Testimonials /></div>
+				<p class="badge text-center" data-reveal>
+					Testimonios
+				</p>
+				<h2 class="text-center" data-reveal style="--delay:.1s">
+					Lo que las personas opinan de mi
+				</h2>
+				<div data-reveal style="--delay:.2s">
+					<Testimonials />
+				</div>
 			</div>
 		</section>
 	)}
@@ -143,9 +192,20 @@ const processContent = mergeSection(processDefaults, landingData.process)
 	<section class="bg-white p-section section-deco-wrap" id="contacto">
 		<span class="deco deco--ring deco--tr" aria-hidden="true"></span>
 		<div class="container">
-			<p class="badge" data-reveal>Contacto</p>
-			<h2 data-reveal style="--delay:.1s">Dejame un mensaje!</h2>
-			<div data-reveal style="--delay:.2s"><ContactForm whatsappUrl={landingData.whatsappUrl || 'https://wa.link/hbtnx0'} socialLinks={hero.socialLinks} /></div>
+			<p class="badge" data-reveal>
+				Contacto
+			</p>
+			<h2 data-reveal style="--delay:.1s">
+				Dejame un mensaje!
+			</h2>
+			<div data-reveal style="--delay:.2s">
+				<ContactForm
+					whatsappUrl={
+						landingData.whatsappUrl || "https://wa.link/hbtnx0"
+					}
+					socialLinks={hero.socialLinks}
+				/>
+			</div>
 		</div>
 	</section>
 </Layout>
