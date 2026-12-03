@@ -1,10 +1,11 @@
 ---
-import UploadAvatar from "./Form/UploadAvatar.astro"
-import Input from "./Form/Input.astro"
-import Textarea from "./Form/Textarea.astro"
+import UploadAvatar from "./Form/UploadAvatar.astro";
+import Input from "./Form/Input.astro";
+import Textarea from "./Form/Textarea.astro";
 
-const { title, text } = Astro.props
+const { title, text } = Astro.props;
 ---
+
 <section class="section-banner">
   <span class="deco deco--ring deco--tl" aria-hidden="true"></span>
   <span class="deco deco--dots deco--br" aria-hidden="true"></span>
@@ -14,10 +15,14 @@ const { title, text } = Astro.props
         <i class="fas fa-star"></i>
         Tu opinión cuenta
       </span>
-      <h2 class="section-banner__title">{ title }</h2>
-      <p class="section-banner__text">{ text }</p>
+      <h2 class="section-banner__title">{title}</h2>
+      <p class="section-banner__text">{text}</p>
       <div class="section-banner__actions">
-        <button type="button" class="button button--primary section-banner__cta" id="testimonial-button">
+        <button
+          type="button"
+          class="button button--primary section-banner__cta"
+          id="testimonial-button"
+        >
           Dejar un comentario
           <i class="fa fa-comment-dots"></i>
         </button>
@@ -38,28 +43,26 @@ const { title, text } = Astro.props
       </button>
       <h2 class="title">Dejar una reseña</h2>
       <form id="form-create-testimonial">
-        <UploadAvatar
-          type="file"
-          id="avatar"
-          label="Avatar"
-          accept="image/*"
-        />
+        <UploadAvatar type="file" id="avatar" label="Avatar" accept="image/*" />
         <Input
-          type="text",
+          type="text"
+          ,
           id="name"
           label="Nombre completo"
-          placeholder='John Doe'
+          placeholder="John Doe"
           required
         />
         <Input
-          type="text",
+          type="text"
+          ,
           id="role"
           label="Ocupación y empresa"
-          placeholder='CEO de Facebook'
+          placeholder="CEO de Facebook"
           required
         />
         <Textarea
-          id="testimonial",
+          id="testimonial"
+          ,
           label="Reseña"
           rows={5}
           placeholder="Homer es un programador excepcional..."
@@ -90,8 +93,16 @@ const { title, text } = Astro.props
     position: absolute;
     inset: 0;
     background:
-      radial-gradient(circle at 50% 0%, rgba(15, 129, 199, 0.2), transparent 65%),
-      radial-gradient(circle at 85% 90%, rgba(15, 129, 199, 0.12), transparent 50%);
+      radial-gradient(
+        circle at 50% 0%,
+        rgba(15, 129, 199, 0.2),
+        transparent 65%
+      ),
+      radial-gradient(
+        circle at 85% 90%,
+        rgba(15, 129, 199, 0.12),
+        transparent 50%
+      );
     pointer-events: none;
   }
 
@@ -110,14 +121,14 @@ const { title, text } = Astro.props
   .section-banner__eyebrow {
     display: inline-flex;
     align-items: center;
-    gap: .8rem;
-    padding: .6rem 1.6rem;
+    gap: 0.8rem;
+    padding: 0.6rem 1.6rem;
     margin-bottom: 1.8rem;
     border-radius: 99px;
     font-family: "Poppins", sans-serif;
     font-size: 1.3rem;
     font-weight: 600;
-    letter-spacing: .06em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: #7dd3fc;
     background: rgba(15, 129, 199, 0.16);
@@ -150,7 +161,7 @@ const { title, text } = Astro.props
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1.4rem;
+    gap: 2.4rem;
   }
 
   .section-banner__cta {
@@ -164,7 +175,7 @@ const { title, text } = Astro.props
 
   .section-banner__cta i {
     font-size: 1.5rem;
-    transition: transform .2s ease;
+    transition: transform 0.2s ease;
   }
 
   .section-banner__cta:hover {
@@ -180,7 +191,7 @@ const { title, text } = Astro.props
   .section-banner__note {
     display: inline-flex;
     align-items: center;
-    gap: .6rem;
+    gap: 0.6rem;
     font-size: 1.35rem;
     color: #94a3b8;
   }
@@ -202,159 +213,175 @@ const { title, text } = Astro.props
 </style>
 
 <script>
-  import { addDoc, collection } from "firebase/firestore"
-  import { db } from "../config/firebase"
+  import { addDoc, collection } from "firebase/firestore";
+  import { db } from "../config/firebase";
   import Swal from "sweetalert2";
 
   // El banner puede estar oculto desde el admin: no inicializar si no existe
-  if (document.getElementById('form-create-testimonial')) {
-  const $button = document.getElementById('testimonial-button') as HTMLElement
-  const $modal = document.getElementById('testimonial-modal') as HTMLElement
-  const $formCreateTestimonial = document.getElementById('form-create-testimonial') as HTMLFormElement
-  const $submitButton = $formCreateTestimonial.querySelector('[type="submit"]') as HTMLButtonElement
+  if (document.getElementById("form-create-testimonial")) {
+    const $button = document.getElementById(
+      "testimonial-button",
+    ) as HTMLElement;
+    const $modal = document.getElementById("testimonial-modal") as HTMLElement;
+    const $formCreateTestimonial = document.getElementById(
+      "form-create-testimonial",
+    ) as HTMLFormElement;
+    const $submitButton = $formCreateTestimonial.querySelector(
+      '[type="submit"]',
+    ) as HTMLButtonElement;
 
-  $formCreateTestimonial.addEventListener('submit', async e => {
-    e.preventDefault()
+    $formCreateTestimonial.addEventListener("submit", async (e) => {
+      e.preventDefault();
 
-    const fd = new FormData(e.target as HTMLFormElement)
-    const file = fd.get('avatar') as File
+      const fd = new FormData(e.target as HTMLFormElement);
+      const file = fd.get("avatar") as File;
 
-    $submitButton.disabled = true
-    $submitButton.innerHTML = $submitButton.innerHTML = `
+      $submitButton.disabled = true;
+      $submitButton.innerHTML = $submitButton.innerHTML = `
       Enviando
       <i class="fa fa-spinner rotate"></i>
-    `.trim()
-    try {
-      let avatarUrl: string | null = null
+    `.trim();
+      try {
+        let avatarUrl: string | null = null;
 
-      if (file && file.size > 0) {
-        const allowedExtensions = ['gif', 'jpg', 'png', 'jpeg']
-        const fileExtension = file.name.split('.').reverse()[0].toLowerCase()
+        if (file && file.size > 0) {
+          const allowedExtensions = ["gif", "jpg", "png", "jpeg"];
+          const fileExtension = file.name.split(".").reverse()[0].toLowerCase();
 
-        if (!allowedExtensions.includes(fileExtension)) {
-          $submitButton.disabled = false
-          $submitButton.innerHTML = `
+          if (!allowedExtensions.includes(fileExtension)) {
+            $submitButton.disabled = false;
+            $submitButton.innerHTML = `
             Dejar comentario
             <i class="fa fa-comment-dots"></i>
-          `.trim()
-          Swal.fire({
-            title: 'Error con el archivo.',
-            text: `Formatos permitidos: ${ allowedExtensions.join(', ') }`,
-            icon: 'error',
-            confirmButtonColor: "var(--primary)",
-          })
-          return null
-        }
+          `.trim();
+            Swal.fire({
+              title: "Error con el archivo.",
+              text: `Formatos permitidos: ${allowedExtensions.join(", ")}`,
+              icon: "error",
+              confirmButtonColor: "var(--primary)",
+            });
+            return null;
+          }
 
-        if (file.size > 2e6) {
-          $submitButton.disabled = false
-          $submitButton.innerHTML = `
+          if (file.size > 2e6) {
+            $submitButton.disabled = false;
+            $submitButton.innerHTML = `
             Dejar comentario
             <i class="fa fa-comment-dots"></i>
-          `.trim()
-          Swal.fire({
-            title: 'Error con el archivo.',
-            text: `El archivo debe pesar 2mb o menos`,
-            icon: 'error',
-            confirmButtonColor: "var(--primary)",
-          })
-          return null
+          `.trim();
+            Swal.fire({
+              title: "Error con el archivo.",
+              text: `El archivo debe pesar 2mb o menos`,
+              icon: "error",
+              confirmButtonColor: "var(--primary)",
+            });
+            return null;
+          }
+
+          const filename = `${Date.now()}.${fileExtension}`;
+          const imageKitFormData = new FormData();
+          imageKitFormData.append("file", file);
+          imageKitFormData.append("fileName", filename);
+          imageKitFormData.append("folder", "testimonials");
+
+          const uploadRes = await fetch(
+            "https://upload.imagekit.io/api/v1/files/upload",
+            {
+              method: "POST",
+              headers: {
+                Authorization:
+                  "Basic " +
+                  btoa(import.meta.env.PUBLIC_IMAGE_KIT_PRIVATE_KEY + ":"),
+              },
+              body: imageKitFormData,
+            },
+          );
+
+          if (!uploadRes.ok) throw new Error("Error al subir la imagen");
+          const uploadData = await uploadRes.json();
+          avatarUrl = uploadData.url;
         }
 
-        const filename = `${ Date.now() }.${ fileExtension }`
-        const imageKitFormData = new FormData()
-        imageKitFormData.append('file', file)
-        imageKitFormData.append('fileName', filename)
-        imageKitFormData.append('folder', 'testimonials')
+        await addDoc(collection(db, "testimonials"), {
+          ...(avatarUrl && { avatar: avatarUrl }),
+          name: fd.get("name"),
+          role: fd.get("role"),
+          testimonial: fd.get("testimonial"),
+          published: false,
+        });
 
-        const uploadRes = await fetch('https://upload.imagekit.io/api/v1/files/upload', {
-          method: 'POST',
-          headers: {
-            Authorization: 'Basic ' + btoa(import.meta.env.PUBLIC_IMAGE_KIT_PRIVATE_KEY + ':')
-          },
-          body: imageKitFormData
-        })
+        $submitButton.disabled = false;
+        $submitButton.innerHTML = $submitButton.innerHTML = `
+        Dejar comentario
+        <i class="fa fa-comment-dots"></i>
+      `.trim();
 
-        if (!uploadRes.ok) throw new Error('Error al subir la imagen')
-        const uploadData = await uploadRes.json()
-        avatarUrl = uploadData.url
+        await Swal.fire({
+          title: "Comentario guardado con éxito.",
+          icon: "success",
+          confirmButtonText: "Esta bien",
+          confirmButtonColor: "var(--secondary)",
+        });
+
+        $formCreateTestimonial.reset();
+        document.body.style.overflow = "";
+        $modal.classList.remove("open");
+      } catch (err) {
+        $submitButton.disabled = false;
+        $submitButton.innerHTML = $submitButton.innerHTML = `
+        Dejar comentario
+        <i class="fa fa-comment-dots"></i>
+      `.trim();
+        Swal.fire({
+          title: "Error al crear el testimonio.",
+          icon: "error",
+          confirmButtonColor: "var(--primary)",
+        });
       }
+    });
 
-      await addDoc(collection(db, 'testimonials'), {
-        ...(avatarUrl && { avatar: avatarUrl }),
-        name: fd.get('name'),
-        role: fd.get('role'),
-        testimonial: fd.get('testimonial'),
-        published: false
-      });
+    const handleCloseModal = (e: MouseEvent) => {
+      let $target = e.target as HTMLElement;
 
-      $submitButton.disabled = false
-      $submitButton.innerHTML = $submitButton.innerHTML = `
-        Dejar comentario
-        <i class="fa fa-comment-dots"></i>
-      `.trim()
+      if (
+        $target.classList.contains("modal") ||
+        $target.classList.contains("modal__close")
+      ) {
+        document.body.style.overflow = "";
+        const $modal = $target.closest(".modal");
+        if ($modal) $modal.classList.remove("open");
+      }
+    };
 
-      await Swal.fire({
-        title: 'Comentario guardado con éxito.',
-        icon: 'success',
-        confirmButtonText: 'Esta bien', 
-        confirmButtonColor: "var(--secondary)",
-      })
+    $modal.addEventListener("click", handleCloseModal);
 
-      $formCreateTestimonial.reset()
-      document.body.style.overflow = ''
-      $modal.classList.remove('open')
-    } catch(err) {
-      $submitButton.disabled = false
-      $submitButton.innerHTML = $submitButton.innerHTML = `
-        Dejar comentario
-        <i class="fa fa-comment-dots"></i>
-      `.trim()
-      Swal.fire({
-        title: 'Error al crear el testimonio.',
-        icon: 'error',
-        confirmButtonColor: "var(--primary)",
-      })
-    }
-  })
+    $button.addEventListener("click", () => {
+      $modal.classList.add("open");
+      document.body.style.overflow = "hidden";
+    });
 
-  const handleCloseModal = (e: MouseEvent) => {
-    let $target = e.target as HTMLElement
+    const $uploadAvatarFile = document.getElementById(
+      "avatar",
+    ) as HTMLInputElement;
+    const $uploadPreview = $uploadAvatarFile.closest(".preview") as HTMLElement;
 
-    if($target.classList.contains('modal') || $target.classList.contains('modal__close')) {
-      document.body.style.overflow = ''
-      const $modal = $target.closest('.modal')
-      if($modal) $modal.classList.remove('open')
-    }
-  }
+    const fr = new FileReader();
 
-  $modal.addEventListener('click', handleCloseModal);
+    $uploadAvatarFile.addEventListener("change", () => {
+      if ($uploadAvatarFile.files?.[0]) {
+        const file = $uploadAvatarFile.files?.[0];
+        fr.readAsDataURL(file);
+      }
+    });
 
-  $button.addEventListener('click', () => {
-    $modal.classList.add('open')
-    document.body.style.overflow = 'hidden';
-  })
+    $formCreateTestimonial.addEventListener("reset", () => {
+      $uploadPreview.style.backgroundImage = "";
+    });
 
-  const $uploadAvatarFile = document.getElementById('avatar') as HTMLInputElement
-  const $uploadPreview = $uploadAvatarFile.closest('.preview') as HTMLElement
-
-  const fr = new FileReader()
-
-  $uploadAvatarFile.addEventListener('change', () => {
-    if($uploadAvatarFile.files?.[0]) {
-      const file = $uploadAvatarFile.files?.[0]
-      fr.readAsDataURL(file)
-    }
-  })
-
-  $formCreateTestimonial.addEventListener('reset', () => {
-    $uploadPreview.style.backgroundImage = ''
-  })
-
-  fr.addEventListener('load', e => {
-    if(e.target?.result) {
-      $uploadPreview.style.backgroundImage = `url(${ e.target.result })`
-    }
-  })
+    fr.addEventListener("load", (e) => {
+      if (e.target?.result) {
+        $uploadPreview.style.backgroundImage = `url(${e.target.result})`;
+      }
+    });
   }
 </script>
