@@ -1,4 +1,6 @@
 ---
+import { renderIcon } from '../../utils/icons'
+
 interface Props {
 	icon: string
 	title: string
@@ -9,7 +11,7 @@ const { icon, title, text, delay = 0 } = Astro.props
 ---
 
 <article class="service-card" data-reveal style={`--delay:${delay}s`}>
-	<span class="service-card__icon"><i class={icon}></i></span>
+	<span class="service-card__icon"><Fragment set:html={renderIcon(icon)} /></span>
 	<h3>{title}</h3>
 	<p>{text}</p>
 </article>

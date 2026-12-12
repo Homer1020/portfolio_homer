@@ -1,6 +1,7 @@
 ---
 import type { StatItem } from '../../types'
 import { statsDefaults } from '../../data/landingDefaults'
+import { renderIcon } from '../../utils/icons'
 
 interface Props {
 	items?: StatItem[]
@@ -16,7 +17,7 @@ const { items = statsDefaults.items } = Astro.props
 		<ul class="stats__list">
 			{items.map((s, i) => (
 				<li class="stats__item" data-reveal style={`--delay:${i * 0.12}s`}>
-					<i class={`${s.icon} stats__icon`}></i>
+					<Fragment set:html={renderIcon(s.icon, 'stats__icon')} />
 					<strong data-count={s.value} data-suffix={s.suffix}>0{s.suffix}</strong>
 					<span>{s.label}</span>
 				</li>

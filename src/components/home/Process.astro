@@ -1,6 +1,7 @@
 ---
 import type { ProcessContent } from '../../types'
 import { processDefaults } from '../../data/landingDefaults'
+import { renderIcon } from '../../utils/icons'
 
 interface Props extends Partial<ProcessContent> {}
 
@@ -21,7 +22,7 @@ const {
 			{steps.map((s, i) => (
 				<li class="timeline__item" data-step>
 					<span class="timeline__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-					<span class="timeline__dot"><i class={s.icon}></i></span>
+					<span class="timeline__dot"><Fragment set:html={renderIcon(s.icon)} /></span>
 					<h3>{s.title}</h3>
 					<p>{s.text}</p>
 				</li>

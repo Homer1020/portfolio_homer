@@ -1,6 +1,7 @@
 ---
 import type { WhyMeContent } from '../../types'
 import { whyMeDefaults } from '../../data/landingDefaults'
+import { renderIcon } from '../../utils/icons'
 
 interface Props extends Partial<WhyMeContent> {}
 
@@ -25,7 +26,7 @@ const {
 			<ul class="why__list">
 				{reasons.map((r, i) => (
 					<li class="why__item" data-reveal style={`--delay:${i * 0.12}s`}>
-						<span class="why__icon"><i class={r.icon}></i></span>
+						<span class="why__icon"><Fragment set:html={renderIcon(r.icon)} /></span>
 						<div>
 							<h3>{r.title}</h3>
 							<p>{r.text}</p>

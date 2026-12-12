@@ -1,0 +1,10 @@
+// Iconos Feather: se pintan con mask-image sobre el SVG (valor "feather:<nombre>")
+.fe {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -.125em;
+  background-color: currentColor;
+  -webkit-mask: var(--fe-icon) center / contain no-repeat;
+  mask: var(--fe-icon) center / contain no-repeat;
+}

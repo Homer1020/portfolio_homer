@@ -2,6 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import "../../styles/pages/_project-detail.scss";
 import { db } from "../../config/firebase-server";
+import { renderIcon } from "../../utils/icons";
 import type { ProjectInterface } from "../../types";
 
 const { project: slug } = Astro.params;
@@ -38,7 +39,7 @@ const stacks = (project.stacks ?? []).filter(Boolean);
 const galleryImages = (project.gallery ?? []).filter(
   (url) => Boolean(url) && url !== featuredImage
 );
-const hasAside = stacks.length > 0 || Boolean(project.github) || Boolean(project.url);
+const hasMeta = stacks.length > 0 || Boolean(project.github) || Boolean(project.url);
 ---
 
 <Layout title={project.title} ogImage={featuredImage || undefined}>
@@ -47,23 +48,51 @@ const hasAside = stacks.length > 0 || Boolean(project.github) || Boolean(project
     <link href="/assets/css/lightbox.min.css" rel="stylesheet" />
   </Fragment>
 
-  <section class="project-detail section-deco-wrap">
-    <span class="deco deco--dots deco--tr" aria-hidden="true"></span>
-    <span class="deco deco--blob deco--l" aria-hidden="true"></span>
-
+  <section class="project-detail">
     <div class="container container--detail">
       <header class="project-detail__header" data-reveal>
         <a href="/#portafolio" class="project-detail__back">
-          <i class="fas fa-arrow-left" aria-hidden="true"></i>
+          <Fragment set:html={renderIcon("feather:arrow-left")} />
           <span>Volver a proyectos</span>
         </a>
-        <p class="badge project-detail__eyebrow">
-          <i class="fas fa-folder-open" aria-hidden="true"></i>
-          <span>Proyecto</span>
-        </p>
         <h1 class="project-detail__title">{project.title}</h1>
-        <div class="project-detail__accent" aria-hidden="true"></div>
       </header>
+
+      {
+        hasMeta && (
+          <dl class="project-detail__meta" data-reveal style="--delay: .05s">
+            {stacks.length > 0 && (
+              <div class="project-detail__meta-item">
+                <dt>Tecnologías</dt>
+                <dd class="project-detail__stacks">
+                  {stacks.map((stack) => (
+                    <span>{stack}</span>
+                  ))}
+                </dd>
+              </div>
+            )}
+            {(project.url || project.github) && (
+              <div class="project-detail__meta-item">
+                <dt>Enlaces</dt>
+                <dd class="project-detail__links">
+                  {project.url && (
+                    <a href={project.url} target="_blank" rel="noopener noreferrer">
+                      <span>Ver proyecto</span>
+                      <Fragment set:html={renderIcon("feather:arrow-up-right")} />
+                    </a>
+                  )}
+                  {project.github && (
+                    <a href={project.github} target="_blank" rel="noopener noreferrer">
+                      <span>Ver código</span>
+                      <Fragment set:html={renderIcon("feather:github")} />
+                    </a>
+                  )}
+                </dd>
+              </div>
+            )}
+          </dl>
+        )
+      }
 
       {
         featuredImage && (
@@ -76,99 +105,30 @@ const hasAside = stacks.length > 0 || Boolean(project.github) || Boolean(project
             >
               <img src={featuredImage} alt={project.title} />
               <span class="project-detail__zoom-hint">
-                <i class="fas fa-expand-alt" aria-hidden="true"></i>
-                Ampliar imagen
+                <Fragment set:html={renderIcon("feather:maximize-2")} />
+                Ampliar
               </span>
             </a>
           </div>
         )
       }
 
-      <div
-        class:list={[
-          "project-detail__grid",
-          { "project-detail__grid--with-aside": hasAside },
-        ]}
-      >
-        <article class="project-detail__card" data-reveal style="--delay: .12s">
-          <h2 class="project-detail__subtitle">
-            <i class="fas fa-align-left" aria-hidden="true"></i>
-            <span class="project-detail__subtitle-text">Sobre el proyecto</span>
-          </h2>
-          <div
-            class="styled-content project-detail__content"
-            set:html={project.description ||
-              `<p>Este proyecto aún no cuenta con una descripción detallada.</p>`}
-          />
-        </article>
-
-        {
-          hasAside && (
-            <aside class="project-detail__aside" data-reveal style="--delay: .18s">
-              {stacks.length > 0 && (
-                <div class="project-detail__meta-block">
-                  <h2 class="project-detail__subtitle">
-                    <i class="fas fa-layer-group" aria-hidden="true"></i>
-                    <span class="project-detail__subtitle-text">Tecnologías</span>
-                  </h2>
-                  <ul class="list">
-                    {stacks.map((stack) => (
-                      <li>{stack}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {(project.url || project.github) && (
-                <div class="project-detail__meta-block">
-                  <h2 class="project-detail__subtitle">
-                    <i class="fas fa-rocket" aria-hidden="true"></i>
-                    <span class="project-detail__subtitle-text">Enlaces</span>
-                  </h2>
-                  <div class="project-detail__buttons">
-                    {project.url && (
-                      <a
-                        href={project.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="button button--primary"
-                      >
-                        <span>Ver proyecto</span>
-                        <i class="fas fa-external-link-alt" aria-hidden="true" />
-                      </a>
-                    )}
-                    {project.github && (
-                      <a
-                        href={project.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="button button--dark-o"
-                      >
-                        <span>Ver código</span>
-                        <i class="fab fa-github" aria-hidden="true" />
-                      </a>
-                    )}
-                  </div>
-                </div>
-              )}
-            </aside>
-          )
-        }
-      </div>
+      <article class="project-detail__section" data-reveal style="--delay: .1s">
+        <h2 class="project-detail__label">Sobre el proyecto</h2>
+        <div
+          class="styled-content project-detail__content"
+          set:html={project.description ||
+            `<p>Este proyecto aún no cuenta con una descripción detallada.</p>`}
+        />
+      </article>
 
       {
         galleryImages.length > 0 && (
-          <section
-            class="project-detail__gallery-section project-detail__card"
-            data-reveal
-            style="--delay: .2s"
-          >
-            <h2 class="project-detail__subtitle">
-              <i class="fas fa-images" aria-hidden="true" />
-              <span class="project-detail__subtitle-text">Galería</span>
+          <section class="project-detail__section" data-reveal style="--delay: .12s">
+            <h2 class="project-detail__label">
+              Galería
               <span class="project-detail__count">
-                {galleryImages.length}{" "}
-                {galleryImages.length === 1 ? "imagen" : "imágenes"}
+                {String(galleryImages.length).padStart(2, "0")}
               </span>
             </h2>
             <div class="project-detail__gallery">
@@ -184,6 +144,7 @@ const hasAside = stacks.length > 0 || Boolean(project.github) || Boolean(project
                     alt={`${project.title} - captura ${index + 1}`}
                     loading="lazy"
                   />
+                  <Fragment set:html={renderIcon("feather:maximize-2")} />
                 </a>
               ))}
             </div>

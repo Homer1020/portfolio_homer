@@ -12,7 +12,10 @@
   "dependencies": {
     "@astrojs/check": "^0.9.10",
     "@astrojs/vercel": "^8.2.11",
+    "@fortawesome/fontawesome-free": "^6.5.1",
+    "@tabler/icons-webfont": "^3.57.0",
     "astro": "^5.18.2",
+    "feather-icons": "^4.29.2",
     "firebase": "^10.9.0",
     "firebase-admin": "^12.0.0",
     "imagesloaded": "^5.0.0",
