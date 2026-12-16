@@ -1,6 +1,8 @@
 ---
 import Input from "./Form/Input.astro"
 import Textarea from "./Form/Textarea.astro"
+import Select from "./Form/Select.astro"
+import { CONTACT_SUBJECT_GROUPS } from "../data/contactSubjects"
 
 interface Props {
   whatsappUrl?: string
@@ -51,13 +53,16 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY
           required
         />
         
-        <Input
-          type="text",
-          id="subject"
-          label="Asunto"
-          placeholder='Necesito una web.'
-          required
-        />
+        <div class="group">
+          <Select id="subject" name="subject" label="Asunto" required>
+            <option value="" disabled selected>Selecciona un asunto</option>
+            {CONTACT_SUBJECT_GROUPS.map((group) => (
+              <optgroup label={group.label}>
+                {group.options.map((option) => <option value={option}>{option}</option>)}
+              </optgroup>
+            ))}
+          </Select>
+        </div>
       </div>
       <Input
         type="email",

@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro"
 import { Resend } from "resend"
+import { CONTACT_SUBJECTS } from "../../../data/contactSubjects"
 
 type Errors = {
   fullname: string[]
@@ -31,6 +32,8 @@ export const POST: APIRoute = async ({ request }) => {
     }
     if(!subject) {
       errors.subject.push('El asunto es requerido')
+    } else if(!CONTACT_SUBJECTS.includes(String(subject))) {
+      errors.subject.push('El asunto no es válido')
     }
     if(!message) {
       errors.message.push('El mensaje es requerido')
