@@ -4,10 +4,16 @@ import Input from '../../components/Form/Input.astro'
 
 import { getFirestore } from 'firebase-admin/firestore'
 import type { ProjectInterface } from '../../types'
+import { toMockup, resolveMockups } from '../../utils/mockups'
 
 const db = getFirestore()
 
-const proyectosSnap = await db.collection('projects').get()
+const [proyectosSnap, mockupsSnap] = await Promise.all([
+	db.collection('projects').get(),
+	db.collection('mockups').get(),
+])
+
+const mockups = resolveMockups(mockupsSnap.docs.map(d => toMockup(d.id, d.data())))
 
 const proyectos = proyectosSnap.docs.map(doc => {
 	const data = doc.data()
@@ -15,6 +21,9 @@ const proyectos = proyectosSnap.docs.map(doc => {
 		slug: doc.id,
 		title: data.title ?? '',
 		mockup: data.mockup ?? '',
+		mockupId: data.mockupId ?? '',
+		mockupTitle: data.mockupTitle ?? '',
+		order: data.order ?? null,
 		image: data.image ?? '',
 		stacks: data.stacks ?? [],
 		description: data.description ?? '',
@@ -23,7 +32,7 @@ const proyectos = proyectosSnap.docs.map(doc => {
 		github: data.github ?? null,
 		draft: data.draft ?? false,
 	}
-}) as ProjectInterface[]
+}).sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999)) as ProjectInterface[]
 ---
 
 <AdminLayout title="Proyectos">
@@ -36,6 +45,7 @@ const proyectos = proyectosSnap.docs.map(doc => {
 		<table class="admin-table">
 			<thead>
 				<tr>
+					<th class="admin-table__handle-col" title="Arrastra para ordenar">Orden</th>
 					<th>Imagen</th>
 					<th>Título</th>
 					<th>Slug</th>
@@ -48,13 +58,20 @@ const proyectos = proyectosSnap.docs.map(doc => {
 			<tbody id="projects-tbody">
 				{proyectos.length === 0 && (
 					<tr id="empty-row">
-						<td colspan="7" class="admin-table__empty-state">No hay proyectos aún.</td>
+						<td colspan="8" class="admin-table__empty-state">No hay proyectos aún.</td>
 					</tr>
 				)}
 				{proyectos.map(proyecto => (
-					<tr data-row-slug={proyecto.slug}>
+					<tr data-row-slug={proyecto.slug} draggable="true">
+						<td class="admin-table__handle-col">
+							<div class="order-cell">
+								<span class="order-handle" title="Arrastrar para ordenar"><i class="fa-solid fa-grip-vertical"></i></span>
+								<button type="button" class="order-btn" data-move="up" aria-label="Subir"><i class="fa-solid fa-chevron-up"></i></button>
+								<button type="button" class="order-btn" data-move="down" aria-label="Bajar"><i class="fa-solid fa-chevron-down"></i></button>
+							</div>
+						</td>
 						<td>
-							<img class="admin-table__thumb" src={proyecto.mockup} alt={proyecto.title} />
+							<img class="admin-table__thumb" src={proyecto.image || proyecto.mockup} alt={proyecto.title} />
 						</td>
 						<td>{proyecto.title}</td>
 						<td><code>{proyecto.slug}</code></td>
@@ -93,6 +110,8 @@ const proyectos = proyectosSnap.docs.map(doc => {
 									data-title={proyecto.title}
 									data-slug={proyecto.slug}
 									data-mockup={proyecto.mockup}
+									data-mockup-id={proyecto.mockupId}
+									data-mockup-title={proyecto.mockupTitle}
 									data-image={proyecto.image}
 									data-stacks={(proyecto.stacks ?? []).join(', ')}
 									data-description={proyecto.description}
@@ -120,23 +139,24 @@ const proyectos = proyectosSnap.docs.map(doc => {
 				<Input type="text" id="title" label="Título" placeholder="Mi proyecto" required />
 				<Input type="text" id="slug" label="Slug (ID único)" placeholder="mi-proyecto" required />
 				<div class="editor-group">
-					<label class="editor-label">Imagen (miniatura del listado)</label>
-					<div class="cover-upload">
-						<img id="mockup-preview" class="cover-upload__preview" alt="" />
-						<label class="button button--secondary-o button--sm" for="mockup-input" id="mockup-upload-label">Subir imagen</label>
-						<input type="file" id="mockup-input" accept="image/*" hidden />
-					</div>
-					<input type="hidden" id="mockup" name="mockup" />
-				</div>
-
-				<div class="editor-group">
-					<label class="editor-label">Imagen (detalle del proyecto)</label>
+					<label class="editor-label">Imagen principal del proyecto</label>
 					<div class="cover-upload">
 						<img id="image-preview" class="cover-upload__preview" alt="" />
 						<label class="button button--secondary-o button--sm" for="image-input" id="image-upload-label">Subir imagen</label>
 						<input type="file" id="image-input" accept="image/*" hidden />
 					</div>
 					<input type="hidden" id="image" name="image" />
+				</div>
+
+				<div class="editor-group">
+					<label class="editor-label" for="mockupId">Mockup del listado</label>
+					<select class="input" id="mockupId" name="mockupId">
+						<option value="">Predeterminado</option>
+						{mockups.map(m => <option value={m.id}>{m.name}</option>)}
+					</select>
+					<label class="editor-label" for="mockupTitle" style="margin-top:1.2rem">Título de la ventana del mockup</label>
+					<input class="input" type="text" id="mockupTitle" name="mockupTitle" placeholder="Por defecto: slug del proyecto" />
+					<p class="section-hint">Se genera con la imagen de detalle. Administra las plantillas en Proyectos → Mockups.</p>
 				</div>
 
 				<Input type="text" id="stacks" label="Stacks (separados por coma)" placeholder="Astro, SCSS, Firebase" />
@@ -211,6 +231,40 @@ const proyectos = proyectosSnap.docs.map(doc => {
 		tbody tr:not(:last-child) td {
 			@include theme.theme-property('border-bottom', 'figureBorder');
 		}
+	}
+
+	.admin-table__handle-col { width: 1%; }
+
+	.order-cell {
+		display: flex;
+		align-items: center;
+		gap: .4rem;
+	}
+
+	.order-handle {
+		cursor: grab;
+		padding: .4rem .6rem;
+		opacity: .6;
+		&:hover { opacity: 1; }
+	}
+
+	.order-btn {
+		background: none;
+		border: none;
+		cursor: pointer;
+		font-size: 1.1rem;
+		padding: .4rem;
+		opacity: .55;
+		color: inherit;
+		&:hover { opacity: 1; color: var(--primary); }
+	}
+
+	tr.is-dragging { opacity: .4; }
+
+	.section-hint {
+		font-size: 1.2rem;
+		margin-top: .5rem;
+		opacity: .7;
 	}
 
 	.admin-table__thumb {
@@ -457,7 +511,7 @@ const proyectos = proyectosSnap.docs.map(doc => {
 
 <script>
 	import { setLoading } from '../../utils/adminUi'
-	import { collection, doc, setDoc, updateDoc, deleteDoc } from 'firebase/firestore'
+	import { collection, doc, setDoc, updateDoc, deleteDoc, writeBatch } from 'firebase/firestore'
 	import { db } from '../../config/firebase'
 	import Swal from 'sweetalert2'
 	import Quill from 'quill'
@@ -475,10 +529,8 @@ const proyectos = proyectosSnap.docs.map(doc => {
 	const $galleryList = document.getElementById('gallery-list') as HTMLElement
 	const $galleryInput = document.getElementById('gallery-input') as HTMLInputElement
 	const $galleryUploadLabel = document.getElementById('gallery-upload-label') as HTMLElement
-	const $mockupInput = document.getElementById('mockup-input') as HTMLInputElement
-	const $mockupPreview = document.getElementById('mockup-preview') as HTMLImageElement
-	const $mockupUploadLabel = document.getElementById('mockup-upload-label') as HTMLElement
-	const $mockupField = document.getElementById('mockup') as HTMLInputElement
+	const $mockupId = document.getElementById('mockupId') as HTMLSelectElement
+	const $mockupTitle = document.getElementById('mockupTitle') as HTMLInputElement
 	const $imageInput = document.getElementById('image-input') as HTMLInputElement
 	const $imagePreview = document.getElementById('image-preview') as HTMLImageElement
 	const $imageUploadLabel = document.getElementById('image-upload-label') as HTMLElement
@@ -560,7 +612,7 @@ const proyectos = proyectosSnap.docs.map(doc => {
 
 	const handleCoverUpload = async (
 		file: File,
-		field: 'mockup' | 'image',
+		field: 'image',
 		$hiddenField: HTMLInputElement,
 		$preview: HTMLImageElement,
 		$label: HTMLElement,
@@ -615,11 +667,6 @@ const proyectos = proyectosSnap.docs.map(doc => {
 		}
 	}
 
-	$mockupInput.addEventListener('change', () => {
-		const file = $mockupInput.files?.[0]
-		if (file) handleCoverUpload(file, 'mockup', $mockupField, $mockupPreview, $mockupUploadLabel, $mockupInput)
-	})
-
 	$imageInput.addEventListener('change', () => {
 		const file = $imageInput.files?.[0]
 		if (file) handleCoverUpload(file, 'image', $imageField, $imagePreview, $imageUploadLabel, $imageInput)
@@ -644,7 +691,6 @@ const proyectos = proyectosSnap.docs.map(doc => {
 		descriptionQuill.setText('')
 		galleryUrls = []
 		renderGallery()
-		setCoverPreview($mockupPreview, $mockupUploadLabel, '')
 		setCoverPreview($imagePreview, $imageUploadLabel, '')
 		openModal()
 	}
@@ -655,9 +701,10 @@ const proyectos = proyectosSnap.docs.map(doc => {
 		$form.reset()
 		;(document.getElementById('title') as HTMLInputElement).value = button.dataset.title ?? ''
 		;(document.getElementById('slug') as HTMLInputElement).value = button.dataset.slug ?? ''
-		;(document.getElementById('mockup') as HTMLInputElement).value = button.dataset.mockup ?? ''
 		;(document.getElementById('image') as HTMLInputElement).value = button.dataset.image ?? ''
-		setCoverPreview($mockupPreview, $mockupUploadLabel, button.dataset.mockup ?? '')
+		$mockupId.value = button.dataset.mockupId ?? ''
+		$mockupTitle.value = button.dataset.mockupTitle ?? ''
+		$mockupTitle.placeholder = button.dataset.slug ?? ''
 		setCoverPreview($imagePreview, $imageUploadLabel, button.dataset.image ?? '')
 		;(document.getElementById('stacks') as HTMLInputElement).value = button.dataset.stacks ?? ''
 		descriptionQuill.setText('')
@@ -670,6 +717,66 @@ const proyectos = proyectosSnap.docs.map(doc => {
 		$draftInput.checked = button.dataset.draft === 'true'
 		openModal()
 	}
+
+	// ---------- Ordenar (drag & drop + botones) ----------
+	const rows = () => Array.from($tbody.querySelectorAll<HTMLTableRowElement>('tr[data-row-slug]'))
+	let dragged: HTMLTableRowElement | null = null
+	let saveTimer: number | undefined
+
+	const persistOrder = () => {
+		clearTimeout(saveTimer)
+		saveTimer = window.setTimeout(async () => {
+			try {
+				const batch = writeBatch(db)
+				rows().forEach((row, i) => batch.update(doc(db, 'projects', row.dataset.rowSlug!), { order: i + 1 }))
+				await batch.commit()
+				Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Orden guardado', showConfirmButton: false, timer: 1400 })
+			} catch (err) {
+				console.error(err)
+				Swal.fire({ title: 'Error al guardar el orden.', icon: 'error', confirmButtonColor: 'var(--primary)' })
+			}
+		}, 400)
+	}
+
+	$tbody.addEventListener('dragstart', e => {
+		const row = (e.target as HTMLElement).closest<HTMLTableRowElement>('tr[data-row-slug]')
+		if (!row) return
+		dragged = row
+		row.classList.add('is-dragging')
+		e.dataTransfer!.effectAllowed = 'move'
+		e.dataTransfer!.setData('text/plain', row.dataset.rowSlug!)
+	})
+
+	$tbody.addEventListener('dragover', e => {
+		if (!dragged) return
+		e.preventDefault()
+		const over = (e.target as HTMLElement).closest<HTMLTableRowElement>('tr[data-row-slug]')
+		if (!over || over === dragged) return
+		const rect = over.getBoundingClientRect()
+		const after = e.clientY > rect.top + rect.height / 2
+		$tbody.insertBefore(dragged, after ? over.nextSibling : over)
+	})
+
+	$tbody.addEventListener('dragend', () => {
+		if (!dragged) return
+		dragged.classList.remove('is-dragging')
+		dragged = null
+		persistOrder()
+	})
+
+	$tbody.addEventListener('click', e => {
+		const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-move]')
+		if (!btn) return
+		const row = btn.closest<HTMLTableRowElement>('tr')!
+		if (btn.dataset.move === 'up' && row.previousElementSibling) row.parentElement!.insertBefore(row, row.previousElementSibling)
+		else if (btn.dataset.move === 'down' && row.nextElementSibling) row.parentElement!.insertBefore(row.nextElementSibling, row)
+		else return
+		persistOrder()
+	})
+
+	$slugInput.addEventListener('input', () => {
+		$mockupTitle.placeholder = $slugInput.value.trim() || 'Por defecto: slug del proyecto'
+	})
 
 	$newProjectBtn.addEventListener('click', openCreateModal)
 	$closeModalBtn.addEventListener('click', closeModal)
@@ -761,10 +868,10 @@ const proyectos = proyectosSnap.docs.map(doc => {
 			.map(stack => stack.trim())
 			.filter(Boolean)
 
-		if (!fd.get('mockup') || !fd.get('image')) {
+		if (!fd.get('image')) {
 			Swal.fire({
-				title: 'Faltan imágenes',
-				text: 'Sube la miniatura y la imagen de detalle antes de guardar.',
+				title: 'Falta la imagen',
+				text: 'Sube la imagen principal del proyecto antes de guardar.',
 				icon: 'error',
 				confirmButtonColor: 'var(--primary)',
 			})
@@ -777,7 +884,9 @@ const proyectos = proyectosSnap.docs.map(doc => {
 		try {
 			await setDoc(doc(collection(db, 'projects'), slug), {
 				title: fd.get('title'),
-				mockup: fd.get('mockup'),
+				mockupId: fd.get('mockupId') || '',
+				mockupTitle: String(fd.get('mockupTitle') ?? '').trim(),
+				...(mode === 'create' ? { order: $tbody.querySelectorAll('tr[data-row-slug]').length + 1 } : {}),
 				image: fd.get('image'),
 				stacks,
 				description: descriptionQuill.root.innerHTML,

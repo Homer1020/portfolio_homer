@@ -1,0 +1,186 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Project from "../../components/Project.astro";
+import "../../styles/pages/_project-detail.scss";
+import { db } from "../../config/firebase";
+import { collection, getDocs } from "firebase/firestore";
+import { getPublishedProjects, getMockups } from "../../utils/projects";
+import { resolveMockup } from "../../utils/mockups";
+import {
+  resolveProjectFilters,
+  type ProjectFilterOption,
+} from "../../utils/projectFilters";
+import { renderIcon } from "../../utils/icons";
+
+const [projects, mockups, filtersSnapshot] = await Promise.all([
+  getPublishedProjects(),
+  getMockups(),
+  getDocs(collection(db, "projectFilters")),
+]);
+
+const filters = resolveProjectFilters(
+  filtersSnapshot.docs.map((d) => {
+    const data = d.data();
+    return {
+      slug: data.slug ?? d.id,
+      name: data.name ?? "",
+      order: data.order ?? 0,
+    } as ProjectFilterOption;
+  }),
+);
+---
+
+<Layout title="Proyectos">
+  <section class="project-detail projects-page">
+    <div class="container">
+      <header class="project-detail__header" data-reveal>
+        <a href="/#portafolio" class="project-detail__back">
+          <Fragment set:html={renderIcon("feather:arrow-left")} />
+          <span>Volver al inicio</span>
+        </a>
+        <h1 class="project-detail__title">Proyectos</h1>
+      </header>
+
+      <div id="filter-portfolio" data-reveal>
+        <button class="button button--sm button--dark-o" data-filter="*"
+          >Mostrar todo</button
+        >
+        {
+          filters.map((filter) => (
+            <button
+              class="button button--sm button--dark-o"
+              data-filter={`.${filter.slug}`}
+            >
+              {filter.name}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="l-portfolio" id="portfolio">
+        {
+          projects.map((project) => (
+            <Project
+              {...project}
+              mockupConfig={resolveMockup(project.mockupId, mockups)}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style lang="scss">
+  .projects-page {
+    .l-portfolio {
+      margin-top: 3rem;
+    }
+  }
+
+  #filter-portfolio {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+
+  #filter-portfolio .button {
+    margin: 0;
+    border-radius: 8px;
+    font-size: 1.3rem;
+    font-weight: 500;
+    font-family: "Poppins", sans-serif;
+    transition: all 0.2s ease;
+  }
+
+  #filter-portfolio .button.active {
+    background-color: var(--primary) !important;
+    color: #fff !important;
+    border-color: var(--primary) !important;
+    box-shadow: 0 4px 12px rgba(25, 148, 224, 0.35);
+  }
+</style>
+
+<script>
+  const $grid = document.getElementById("portfolio") as HTMLElement;
+  const $filters = document.getElementById("filter-portfolio") as HTMLElement;
+
+  const items = Array.from($grid.querySelectorAll<HTMLElement>("article"));
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let busy = false;
+
+  /** Filtra con animación: salen (fade), los que quedan se reacomodan (FLIP) y los nuevos entran. */
+  const apply = async (filter: string, animate = true) => {
+    $filters
+      .querySelectorAll<HTMLElement>(".button")
+      .forEach(($b) => $b.classList.toggle("active", $b.dataset.filter === filter));
+
+    const show = items.filter((a) => filter === "*" || a.matches(filter));
+    if (!animate || reduceMotion) {
+      items.forEach((a) => (a.hidden = !show.includes(a)));
+      return;
+    }
+
+    const leaving = items.filter((a) => !a.hidden && !show.includes(a));
+    const entering = items.filter((a) => a.hidden && show.includes(a));
+    const staying = items.filter((a) => !a.hidden && show.includes(a));
+
+    await Promise.all(
+      leaving.map(
+        (a) =>
+          a.animate(
+            [
+              { opacity: 1, transform: "scale(1)" },
+              { opacity: 0, transform: "scale(.85)" },
+            ],
+            { duration: 220, easing: "ease", fill: "forwards" },
+          ).finished,
+      ),
+    );
+
+    const first = new Map(staying.map((a) => [a, a.getBoundingClientRect()]));
+    leaving.forEach((a) => {
+      a.hidden = true;
+      a.getAnimations().forEach((anim) => anim.cancel());
+    });
+    entering.forEach((a) => (a.hidden = false));
+
+    staying.forEach((a) => {
+      const f = first.get(a)!;
+      const l = a.getBoundingClientRect();
+      const dx = f.left - l.left;
+      const dy = f.top - l.top;
+      if (dx || dy) {
+        a.animate(
+          [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
+          { duration: 500, easing: "cubic-bezier(.2,.8,.2,1)" },
+        );
+      }
+    });
+
+    entering.forEach((a) =>
+      a.animate(
+        [
+          { opacity: 0, transform: "scale(.85)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 400, delay: 150, easing: "ease", fill: "backwards" },
+      ),
+    );
+  };
+
+  $filters.addEventListener("click", async (e) => {
+    const target = (e.target as HTMLElement).closest<HTMLElement>("[data-filter]");
+    if (!target?.dataset.filter || busy) return;
+    busy = true;
+    try {
+      await apply(target.dataset.filter);
+    } finally {
+      busy = false;
+    }
+  });
+
+  const initial = new URLSearchParams(location.search).get("filtro");
+  const initialSel = initial && /^[a-z0-9-]+$/.test(initial) ? `.${initial}` : "*";
+  apply($filters.querySelector(`[data-filter="${initialSel}"]`) ? initialSel : "*", false);
+</script>

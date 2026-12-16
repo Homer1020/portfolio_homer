@@ -12,7 +12,7 @@ const projectSnap = slug
   : null;
 
 if (!projectSnap?.exists) {
-  return Astro.redirect("/portfolio", 301);
+  return Astro.redirect("/proyectos", 301);
 }
 
 const data = projectSnap.data() ?? {};
@@ -31,7 +31,7 @@ const project: ProjectInterface = {
 };
 
 if (project.draft) {
-  return Astro.redirect("/portfolio", 301);
+  return Astro.redirect("/proyectos", 301);
 }
 
 const featuredImage = project.image || project.mockup;
@@ -51,7 +51,7 @@ const hasMeta = stacks.length > 0 || Boolean(project.github) || Boolean(project.
   <section class="project-detail">
     <div class="container container--detail">
       <header class="project-detail__header" data-reveal>
-        <a href="/#portafolio" class="project-detail__back">
+        <a href="/proyectos" class="project-detail__back">
           <Fragment set:html={renderIcon("feather:arrow-left")} />
           <span>Volver a proyectos</span>
         </a>

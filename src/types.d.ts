@@ -112,7 +112,10 @@ export interface StackInterface {
 export interface ProjectInterface {
   title: string
   slug: string
-  mockup: string
+  mockup?: string
+  mockupId?: string
+  mockupTitle?: string
+  order?: number
   image: string
   stacks?: string[]
   description?: string

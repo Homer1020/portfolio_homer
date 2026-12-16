@@ -1,0 +1,500 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro'
+import Input from '../../../components/Form/Input.astro'
+import Select from '../../../components/Form/Select.astro'
+import Mockup from '../../../components/Mockup.astro'
+
+import { getFirestore } from 'firebase-admin/firestore'
+import { toMockup, FRAME_LABELS, type MockupConfig } from '../../../utils/mockups'
+
+const db = getFirestore()
+
+const [mockupsSnap, projectsSnap] = await Promise.all([
+	db.collection('mockups').get(),
+	db.collection('projects').get(),
+])
+
+const usage: Record<string, number> = {}
+projectsSnap.docs.forEach(d => {
+	const id = d.data().mockupId
+	if (id) usage[id] = (usage[id] ?? 0) + 1
+})
+
+const mockups: MockupConfig[] = mockupsSnap.docs
+	.map(d => toMockup(d.id, d.data()))
+	.sort((a, b) => a.order - b.order)
+
+const SAMPLE = 'https://placehold.co/1280x720/ffffff/94a3b8?text=Captura+del+proyecto'
+---
+
+<AdminLayout title="Mockups">
+	<div class="admin-toolbar">
+		<div>
+			<h2>Mockups</h2>
+			<p class="admin-toolbar__subtitle">Plantillas para enmarcar la imagen de detalle de cada proyecto en el listado. La marcada como predeterminada se usa en los proyectos sin plantilla propia.</p>
+		</div>
+		<div class="admin-toolbar__actions">
+			<button type="button" class="button button--primary button--sm" id="new-mockup-btn">
+				<i class="fa-solid fa-plus"></i>
+				<span>Nuevo mockup</span>
+			</button>
+		</div>
+	</div>
+
+	{mockups.length === 0 && (
+		<div class="admin-notice">
+			<p>No hay mockups guardados: el sitio usa las plantillas de ejemplo. Cárgalas para poder editarlas.</p>
+			<button type="button" class="button button--secondary-o button--sm" id="seed-defaults-btn">Cargar plantillas de ejemplo</button>
+		</div>
+	)}
+
+	<div class="mockup-grid" id="mockup-grid">
+		{mockups.map(m => (
+			<div class="mockup-card" data-id={m.id}>
+				<Mockup image={SAMPLE} alt={m.name} title="mi-proyecto" mockup={m} />
+				<div class="mockup-card__body">
+					<div>
+						<strong>{m.name}</strong>
+						<small>{FRAME_LABELS[m.frame]} · {usage[m.id] ?? 0} proyectos</small>
+					</div>
+					{m.isDefault && <span class="admin-badge admin-badge--success">Predeterminado</span>}
+				</div>
+				<div class="admin-table__actions">
+					<button type="button" class="button button--sm button--primary-o" data-action="edit" data-json={JSON.stringify(m)}>Editar</button>
+					{!m.isDefault && (
+						<button type="button" class="button button--sm button--secondary-o" data-action="default" data-id={m.id}>Hacer predeterminado</button>
+					)}
+					{!m.isDefault && (
+						<button type="button" class="button button--sm button--dark-o" data-action="delete" data-id={m.id} data-used={String(usage[m.id] ?? 0)}>Eliminar</button>
+					)}
+				</div>
+			</div>
+		))}
+	</div>
+
+	<div class="admin-modal" id="mockup-modal">
+		<div class="admin-modal__content">
+			<button type="button" class="admin-modal__close" id="close-mockup-modal">
+				<i class="fa fa-times"></i>
+			</button>
+			<h2 id="mockup-modal-title">Nuevo mockup</h2>
+
+			<div class="mockup-preview" id="mockup-preview"></div>
+
+			<form id="form-mockup">
+				<Input type="text" id="name" label="Nombre" placeholder="Atardecer" required />
+
+				<div class="grid-3-cols">
+					<div class="group"><label class="label" for="c1">Color 1</label><input class="input input--color" type="color" id="c1" value="#4c2fbf" /></div>
+					<div class="group" id="c2-group"><label class="label" for="c2">Color 2</label><input class="input input--color" type="color" id="c2" value="#ff9a4d" /></div>
+					<div class="group" id="c3-group"><label class="label" for="c3">Color 3</label><input class="input input--color" type="color" id="c3" value="#2a6fe8" /></div>
+				</div>
+
+				<div class="grid-2-cols">
+					<Select id="bgType" label="Fondo">
+						<option value="3">Degradado 3 colores</option>
+						<option value="2">Degradado 2 colores</option>
+						<option value="1">Color sólido</option>
+					</Select>
+					<Input type="number" id="angle" label="Ángulo del degradado (°)" min="0" max="360" value="135" />
+				</div>
+
+				<div class="grid-2-cols">
+					<Select id="frame" label="Ventana">
+						{Object.entries(FRAME_LABELS).map(([v, l]) => <option value={v}>{l}</option>)}
+					</Select>
+					<Select id="shadow" label="Sombra">
+						<option value="none">Ninguna</option>
+						<option value="soft">Suave</option>
+						<option value="strong">Fuerte</option>
+					</Select>
+				</div>
+
+				<div class="grid-2-cols">
+					<Input type="number" id="padding" label="Espaciado del fondo (%)" min="0" max="25" value="9" />
+					<Input type="number" id="radius" label="Esquinas de la ventana (px)" min="0" max="40" value="4" />
+				</div>
+
+				<div class="grid-2-cols">
+					<Select id="bleed" label="Sangrado (la ventana toca el borde)">
+						<option value="none">Ninguno</option>
+						<option value="bottom">Abajo</option>
+						<option value="right">Derecha</option>
+						<option value="bottom-right">Abajo y derecha</option>
+					</Select>
+					<Select id="aspect" label="Proporción de la imagen">
+						<option value="3/2">3:2</option>
+						<option value="16/10">16:10</option>
+						<option value="16/9">16:9</option>
+						<option value="4/3">4:3</option>
+					</Select>
+				</div>
+
+				<div class="admin-checkbox">
+					<input type="checkbox" id="showTitle" />
+					<label for="showTitle">Mostrar título en la barra de la ventana</label>
+				</div>
+
+				<div class="admin-checkbox">
+					<input type="checkbox" id="isDefault" />
+					<label for="isDefault">Usar como predeterminado</label>
+				</div>
+
+				<div class="admin-modal__actions">
+					<button type="submit" class="button button--primary" id="submit-mockup-btn">Guardar</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</AdminLayout>
+
+<style lang="scss">
+	@use '../../../styles/mixins/theme' as theme;
+
+	.admin-toolbar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: 2rem;
+		flex-wrap: wrap;
+		gap: 1rem;
+
+		h2 { font-size: 2.2rem; }
+
+		&__subtitle {
+			font-size: 1.3rem;
+			@include theme.theme-property('color', 'legendText');
+			margin-top: .3rem;
+		}
+	}
+
+	.admin-notice {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.5rem;
+		flex-wrap: wrap;
+		margin-bottom: 2rem;
+		padding: 1.5rem 2rem;
+		border-radius: 10px;
+		font-size: 1.3rem;
+		@include theme.theme-property('background-color', 'contactBg');
+		@include theme.theme-property('border', 'figureBorder');
+		@include theme.theme-property('color', 'legendText');
+
+		p { flex: 1; min-width: 240px; }
+	}
+
+	.mockup-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+		gap: 2rem;
+	}
+
+	.mockup-card {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		padding: 1.2rem;
+		border-radius: 10px;
+		@include theme.theme-property('background-color', 'sectionBg');
+		@include theme.theme-property('border', 'figureBorder');
+
+		&__body {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 1rem;
+			font-size: 1.4rem;
+
+			small {
+				display: block;
+				font-size: 1.2rem;
+				@include theme.theme-property('color', 'legendText');
+			}
+		}
+	}
+
+	.admin-table__actions { display: flex; gap: .6rem; flex-wrap: wrap; }
+
+	.admin-badge {
+		display: inline-block;
+		padding: .2rem .75rem;
+		border-radius: 20px;
+		font-size: 1.2rem;
+		font-weight: 500;
+		white-space: nowrap;
+		background-color: rgba(148, 163, 184, .2);
+		color: #94a3b8;
+
+		&--success {
+			background-color: rgba(34, 197, 94, .15);
+			color: #22c55e;
+		}
+	}
+
+	.grid-2-cols, .grid-3-cols {
+		display: grid;
+		gap: 1.2rem;
+		grid-template-columns: 1fr 1fr;
+
+		@media (max-width: 600px) { grid-template-columns: 1fr; }
+	}
+	.grid-3-cols { grid-template-columns: repeat(3, 1fr); }
+
+	.input--color { padding: .3rem; height: 4.2rem; cursor: pointer; }
+
+	.mockup-preview {
+		margin-bottom: 2rem;
+		max-width: 420px;
+	}
+
+	.admin-checkbox {
+		display: flex;
+		align-items: center;
+		gap: .8rem;
+		margin: 1.5rem 0;
+		font-size: 1.4rem;
+
+		input[type="checkbox"] {
+			width: 1.8rem;
+			height: 1.8rem;
+			cursor: pointer;
+			accent-color: var(--primary);
+		}
+
+		label { cursor: pointer; @include theme.theme-property('color', 'headings'); }
+	}
+
+	.admin-modal {
+		display: none;
+		position: fixed;
+		inset: 0;
+		@include theme.theme-property('background-color', 'modalBg');
+		align-items: center;
+		justify-content: center;
+		padding: 2rem;
+		z-index: 100;
+	}
+	.admin-modal.open { display: flex; }
+
+	.admin-modal__content {
+		position: relative;
+		width: min(620px, 100%);
+		max-height: 90vh;
+		overflow-y: auto;
+		@include theme.theme-property('background-color', 'sectionBg');
+		border-radius: 10px;
+		padding: 2.5rem;
+	}
+
+	.admin-modal__close {
+		position: absolute;
+		top: 1.5rem;
+		right: 1.5rem;
+		background: none;
+		border: none;
+		font-size: 1.8rem;
+		cursor: pointer;
+		@include theme.theme-property('color', 'legendText');
+	}
+
+	.admin-modal__actions { margin-top: 1.5rem; }
+	.admin-modal h2 { font-size: 2rem; margin-bottom: 2rem; }
+</style>
+
+<script>
+	import { setLoading } from '../../../utils/adminUi'
+	import { collection, addDoc, doc, updateDoc, deleteDoc, writeBatch, getDocs, serverTimestamp } from 'firebase/firestore'
+	import { db } from '../../../config/firebase'
+	import { DEFAULT_MOCKUPS, mockupHtml, type MockupConfig } from '../../../utils/mockups'
+	import Swal from 'sweetalert2'
+
+	const SAMPLE = 'https://placehold.co/1280x720/ffffff/94a3b8?text=Captura+del+proyecto'
+	const ref = collection(db, 'mockups')
+	const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+
+	const $modal = $('mockup-modal')
+	const $title = $('mockup-modal-title')
+	const $form = $<HTMLFormElement>('form-mockup')
+	const $preview = $('mockup-preview')
+	const $submit = $<HTMLButtonElement>('submit-mockup-btn')
+	const $grid = $('mockup-grid')
+	const f = {
+		name: $<HTMLInputElement>('name'),
+		c1: $<HTMLInputElement>('c1'),
+		c2: $<HTMLInputElement>('c2'),
+		c3: $<HTMLInputElement>('c3'),
+		bgType: $<HTMLSelectElement>('bgType'),
+		angle: $<HTMLInputElement>('angle'),
+		frame: $<HTMLSelectElement>('frame'),
+		shadow: $<HTMLSelectElement>('shadow'),
+		padding: $<HTMLInputElement>('padding'),
+		radius: $<HTMLInputElement>('radius'),
+		bleed: $<HTMLSelectElement>('bleed'),
+		aspect: $<HTMLSelectElement>('aspect'),
+		isDefault: $<HTMLInputElement>('isDefault'),
+		showTitle: $<HTMLInputElement>('showTitle'),
+	}
+
+	let editingId: string | null = null
+	let editingOrder = 0
+	const swalErr = (title: string) => Swal.fire({ title, icon: 'error', confirmButtonColor: 'var(--primary)' })
+
+	const read = (): MockupConfig => {
+		const n = Number(f.bgType.value)
+		return {
+			id: editingId ?? '',
+			name: f.name.value.trim(),
+			isDefault: f.isDefault.checked,
+			showTitle: f.showTitle.checked,
+			order: editingOrder,
+			colors: [f.c1.value, f.c2.value, f.c3.value].slice(0, n),
+			angle: Number(f.angle.value) || 0,
+			frame: f.frame.value as MockupConfig['frame'],
+			padding: Number(f.padding.value) || 0,
+			radius: Number(f.radius.value) || 0,
+			bleed: f.bleed.value as MockupConfig['bleed'],
+			shadow: f.shadow.value as MockupConfig['shadow'],
+			aspect: f.aspect.value as MockupConfig['aspect'],
+		}
+	}
+
+	const render = () => {
+		const n = Number(f.bgType.value)
+		$('c2-group').hidden = n < 2
+		$('c3-group').hidden = n < 3
+		$preview.innerHTML = mockupHtml(read(), SAMPLE, '', 'mi-proyecto')
+	}
+
+	const fill = (m: MockupConfig) => {
+		f.name.value = m.name
+		f.c1.value = m.colors[0] ?? '#4c2fbf'
+		f.c2.value = m.colors[1] ?? '#ff9a4d'
+		f.c3.value = m.colors[2] ?? '#2a6fe8'
+		f.bgType.value = String(Math.min(3, Math.max(1, m.colors.length)))
+		f.angle.value = String(m.angle)
+		f.frame.value = m.frame
+		f.shadow.value = m.shadow
+		f.padding.value = String(m.padding)
+		f.radius.value = String(m.radius)
+		f.bleed.value = m.bleed
+		f.aspect.value = m.aspect
+		f.isDefault.checked = m.isDefault
+		f.showTitle.checked = m.showTitle
+		render()
+	}
+
+	const open = () => { $modal.classList.add('open'); document.body.style.overflow = 'hidden' }
+	const close = () => { $modal.classList.remove('open'); document.body.style.overflow = ''; editingId = null }
+
+	$form.addEventListener('input', render)
+	$form.addEventListener('change', render)
+	$('close-mockup-modal').addEventListener('click', close)
+	$modal.addEventListener('click', e => { if (e.target === $modal) close() })
+
+	$('new-mockup-btn').addEventListener('click', () => {
+		editingId = null
+		editingOrder = $grid.querySelectorAll('.mockup-card').length + 1
+		$title.textContent = 'Nuevo mockup'
+		fill({ ...DEFAULT_MOCKUPS[0], name: '', isDefault: false })
+		open()
+	})
+
+	const clearDefaults = async (exceptId?: string) => {
+		const snap = await getDocs(ref)
+		const batch = writeBatch(db)
+		snap.docs.forEach(d => { if (d.id !== exceptId && d.data().isDefault) batch.update(d.ref, { isDefault: false }) })
+		await batch.commit()
+	}
+
+	$form.addEventListener('submit', async e => {
+		e.preventDefault()
+		const m = read()
+		if (!m.name) return
+		setLoading($submit, true)
+		try {
+			const data = {
+				name: m.name, isDefault: m.isDefault, order: m.order, colors: m.colors, angle: m.angle,
+				frame: m.frame, showTitle: m.showTitle, padding: m.padding, corner: m.radius, bleed: m.bleed, shadow: m.shadow, aspect: m.aspect,
+			}
+			if (editingId) {
+				if (m.isDefault) await clearDefaults(editingId)
+				await updateDoc(doc(db, 'mockups', editingId), data)
+			} else {
+				if (m.isDefault) await clearDefaults()
+				await addDoc(ref, { ...data, createdAt: serverTimestamp() })
+			}
+			window.location.reload()
+		} catch (err) {
+			console.error(err)
+			setLoading($submit, false)
+			swalErr('Error al guardar el mockup.')
+		}
+	})
+
+	$('seed-defaults-btn')?.addEventListener('click', async ev => {
+		const btn = ev.currentTarget as HTMLButtonElement
+		setLoading(btn, true)
+		try {
+			const batch = writeBatch(db)
+			DEFAULT_MOCKUPS.forEach(({ id, ...rest }) => batch.set(doc(ref), { ...rest, createdAt: serverTimestamp() }))
+			await batch.commit()
+			window.location.reload()
+		} catch (err) {
+			console.error(err)
+			setLoading(btn, false)
+			swalErr('Error al cargar las plantillas.')
+		}
+	})
+
+	$grid.addEventListener('click', async e => {
+		const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]')
+		if (!btn) return
+
+		if (btn.dataset.action === 'edit') {
+			const m = JSON.parse(btn.dataset.json!) as MockupConfig
+			editingId = m.id
+			editingOrder = m.order
+			$title.textContent = 'Editar mockup'
+			fill(m)
+			open()
+		}
+
+		if (btn.dataset.action === 'default') {
+			setLoading(btn, true)
+			try {
+				await clearDefaults(btn.dataset.id)
+				await updateDoc(doc(db, 'mockups', btn.dataset.id!), { isDefault: true })
+				window.location.reload()
+			} catch (err) {
+				console.error(err)
+				setLoading(btn, false)
+				swalErr('Error al actualizar.')
+			}
+		}
+
+		if (btn.dataset.action === 'delete') {
+			const used = Number(btn.dataset.used)
+			const r = await Swal.fire({
+				title: '¿Eliminar mockup?',
+				text: used ? `${used} proyecto(s) lo usan y pasarán al predeterminado.` : 'Esta acción no se puede deshacer.',
+				icon: 'warning',
+				showCancelButton: true,
+				confirmButtonText: 'Sí, eliminar',
+				cancelButtonText: 'Cancelar',
+				confirmButtonColor: 'var(--danger)',
+			})
+			if (!r.isConfirmed) return
+			setLoading(btn, true)
+			try {
+				await deleteDoc(doc(db, 'mockups', btn.dataset.id!))
+				window.location.reload()
+			} catch (err) {
+				console.error(err)
+				setLoading(btn, false)
+				swalErr('Error al eliminar.')
+			}
+		}
+	})
+</script>

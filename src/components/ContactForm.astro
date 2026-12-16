@@ -8,6 +8,7 @@ interface Props {
 }
 
 const { whatsappUrl = 'https://wa.link/hbtnx0', socialLinks = [] } = Astro.props
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY
 ---
 
 <div class="contact-card">
@@ -72,7 +73,13 @@ const { whatsappUrl = 'https://wa.link/hbtnx0', socialLinks = [] } = Astro.props
         placeholder="Requiero una pagina web para mi negocio."
         required
       />
-    
+
+      {turnstileSiteKey && (
+        <div class="captcha">
+          <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="auto"></div>
+        </div>
+      )}
+
       <button type="submit" class="button button--primary">
         Enviar
         <i class="fa fa-paper-plane"></i>
@@ -80,6 +87,17 @@ const { whatsappUrl = 'https://wa.link/hbtnx0', socialLinks = [] } = Astro.props
     </form>
   </div>
 </div>
+
+{turnstileSiteKey && (
+  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+)}
+
+<style>
+  .captcha {
+    margin: 0 0 1.5rem;
+    min-height: 65px;
+  }
+</style>
 
 <script>
   import Swal from 'sweetalert2'
@@ -113,6 +131,7 @@ const { whatsappUrl = 'https://wa.link/hbtnx0', socialLinks = [] } = Astro.props
     })
 
     $contactForm.reset()
+    ;(window as any).turnstile?.reset()
     $submitButton.disabled = false
     $submitButton.innerHTML = $submitButton.innerHTML = `
       Enviar

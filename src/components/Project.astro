@@ -1,44 +1,56 @@
 ---
 import { slugify } from "../utils/projectFilters";
+import Mockup from "./Mockup.astro";
+import type { MockupConfig } from "../utils/mockups";
 
 interface Props {
-  image: string;
+  image?: string;
+  /** Miniatura legacy (se usa solo si no hay imagen de detalle) */
+  mockup?: string;
+  mockupConfig: MockupConfig;
+  mockupTitle?: string;
   title: string;
   stacks?: string[];
   slug: string;
 }
 
-const { title, image, stacks = [], slug } = Astro.props;
+const { title, image, mockup, mockupConfig, mockupTitle, stacks = [], slug } = Astro.props;
 ---
 
 <article
   data-project-slug={slug}
   class={stacks.map((stack) => slugify(stack)).join(" ")}
 >
-  <!-- <a href={`#${slug}`} class="project-wrapper">
-    <img class="project-img" src={image} alt={title} />
-  </a> -->
-
-  <a href={`/proyectos/${slug}`} class="project-wrapper">
-    <img class="project-img" src={image} alt={title} />
+  <a href={`/proyectos/${slug}`} class="project-wrapper" aria-label={title}>
+    {
+      image ? (
+        <Mockup image={image} alt={title} title={mockupTitle || slug} mockup={mockupConfig} />
+      ) : (
+        <img class="project-img" src={mockup} alt={title} />
+      )
+    }
   </a>
   <h3>
     <a href={`/proyectos/${slug}`}>{title}</a>
-    <!-- <a href="javascript:void(0);">{title}</a> -->
   </h3>
   {
-    stacks.map((stack) => (
-      <a class="category" href="#">
-        {stack}
-      </a>
-    ))
+    stacks.length > 0 && (
+      <div class="categories">
+        {stacks.map((stack) => (
+          <a class="category" href={`/proyectos?filtro=${slugify(stack)}`}>
+            {stack}
+          </a>
+        ))}
+      </div>
+    )
   }
 </article>
 <style>
   .project-wrapper {
+    display: block;
     overflow: hidden;
     border-radius: 10px;
-    margin-bottom: 1rem;
+    margin-bottom: 1.2rem;
     transition: transform 0.3s;
   }
 
@@ -46,14 +58,11 @@ const { title, image, stacks = [], slug } = Astro.props;
     transform: scale(1.03);
   }
 
-  img {
+  .project-img {
     display: block;
+    width: 100%;
     aspect-ratio: 3/2;
     object-fit: cover;
-  }
-
-  a:has(img) {
-    display: block;
   }
 
   a {
@@ -63,6 +72,7 @@ const { title, image, stacks = [], slug } = Astro.props;
 
   h3 {
     font-weight: 500;
+    margin-bottom: 0.8rem;
   }
 
   h3 a:hover {
@@ -72,22 +82,29 @@ const { title, image, stacks = [], slug } = Astro.props;
     text-decoration-color: var(--primary);
   }
 
+  .categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
   .category {
-    text-decoration: none;
-    color: inherit;
-    font-size: 1.4rem;
+    display: inline-block;
+    font-size: 1.2rem;
     font-weight: 500;
+    line-height: 1;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
+    transition:
+      background 0.2s,
+      color 0.2s;
   }
 
   .category:hover {
-    color: var(--primary);
-  }
-
-  .category::before {
-    content: "#";
-  }
-
-  .category:not(:last-child)::after {
-    content: ", ";
+    background: var(--primary);
+    color: #fff;
   }
 </style>

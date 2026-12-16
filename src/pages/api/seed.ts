@@ -31,7 +31,6 @@ export const GET: APIRoute = async () => {
         {
           title: project.title,
           slug: project.slug,
-          mockup: project.mockup,
           image: project.image,
           stacks: project.stacks ?? [],
           description: project.description ?? '',

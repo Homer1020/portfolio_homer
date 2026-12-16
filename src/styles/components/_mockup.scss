@@ -1,0 +1,116 @@
+// Mockup renderizado con CSS. Variables: --mk-bg, --mk-pad, --mk-radius, --mk-aspect, --mk-shadow
+// Todo el chrome escala con cqw (ancho del contenedor .mockup).
+.mockup {
+  --mk-chrome-bg: #ececee;
+  --mk-chrome-text: #4b4b52;
+  --mk-chrome-icon: #6b6b73;
+
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: var(--mk-pad, 9%);
+  container-type: inline-size;
+  overflow: hidden;
+  background: var(--mk-bg);
+  border-radius: 10px;
+
+  &--mac-dark,
+  &--windows-dark {
+    --mk-chrome-bg: #2b2b2f;
+    --mk-chrome-text: #c9c9cf;
+    --mk-chrome-icon: #a0a0a8;
+  }
+
+  // Sangrado: la ventana llega al borde de la tarjeta (esquinas rectas en ese lado)
+  &--bleed-bottom, &--bleed-bottom-right { padding-bottom: 0; }
+  &--bleed-right, &--bleed-bottom-right { padding-right: 0; }
+  &--bleed-bottom &__window, &--bleed-bottom-right &__window { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  &--bleed-right &__window, &--bleed-bottom-right &__window { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  &--bleed-bottom-right &__window { box-shadow: var(--mk-shadow, none); }
+
+  &__window {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    background: #fff;
+    border-radius: var(--mk-radius, 10px);
+    overflow: hidden;
+    box-shadow: var(--mk-shadow, none);
+  }
+
+  &--none &__window { background: transparent; }
+
+  &__img {
+    display: block;
+    flex: none;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--mk-aspect, 3/2);
+    max-width: none;
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  // ---------- Barra de ventana (minimalista) ----------
+  &__bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: 1.4cqw;
+    padding: 1.1cqw 1.8cqw;
+    background: var(--mk-chrome-bg);
+    color: var(--mk-chrome-text);
+    font-family: "Segoe UI", "Open Sans", Arial, sans-serif;
+    font-size: 1.9cqw;
+    line-height: 1;
+    user-select: none;
+  }
+
+  &__title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  // Mac: puntos a la izquierda, título centrado
+  &--mac-light &__title,
+  &--mac-dark &__title {
+    position: absolute;
+    left: 14%;
+    right: 14%;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  &__dots {
+    display: inline-flex;
+    gap: .9cqw;
+    flex: none;
+
+    i { width: 1.5cqw; height: 1.5cqw; border-radius: 50%; display: block; }
+    i:nth-child(1) { background: #ff5f57; }
+    i:nth-child(2) { background: #febc2e; }
+    i:nth-child(3) { background: #28c840; }
+  }
+
+  // Windows: título a la izquierda, controles a la derecha
+  &__winctl {
+    display: inline-flex;
+    align-items: center;
+    gap: 2.4cqw;
+    margin-left: auto;
+    flex: none;
+    color: var(--mk-chrome-icon);
+
+    i { position: relative; display: block; width: 1.5cqw; height: 1.5cqw; }
+    .min::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: .2cqw solid currentColor; }
+    .max { border: .2cqw solid currentColor; }
+    .close::before, .close::after { content: ""; position: absolute; left: 50%; top: -15%; height: 130%; border-left: .2cqw solid currentColor; }
+    .close::before { transform: rotate(45deg); }
+    .close::after { transform: rotate(-45deg); }
+  }
+}

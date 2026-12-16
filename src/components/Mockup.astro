@@ -1,0 +1,21 @@
+---
+import { mockupVars, mockupClass, chromeHtml, type MockupConfig } from "../utils/mockups";
+
+interface Props {
+  image: string;
+  alt?: string;
+  title?: string;
+  mockup: MockupConfig;
+}
+
+const { image, alt = "", title = "", mockup } = Astro.props;
+---
+
+<div class={mockupClass(mockup)} style={mockupVars(mockup)}>
+  <div class="mockup__stage">
+    <div class="mockup__window">
+      <Fragment set:html={chromeHtml(mockup.frame, title, mockup.showTitle)} />
+      <img class="mockup__img" src={image} alt={alt} loading="lazy" />
+    </div>
+  </div>
+</div>
