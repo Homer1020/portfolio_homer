@@ -6,8 +6,15 @@
   &.show {
     display: block;
   }
-  width: 100%;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  width: auto;
+  padding: 0 1rem;
   text-align: center;
+  @include theme.theme-property('background-color', 'fixedHeaderBg');
+  box-shadow: 0 8px 12px -6px rgba(0, 0, 0, .08);
   &__link {
     @include theme.theme-property('color', 'navLink');
     text-decoration: none;
@@ -22,7 +29,11 @@
 
   @media screen and (min-width: 992px) {
     display: block;
+    position: static;
     width: auto;
+    padding: 0;
+    background: none;
+    box-shadow: none;
     text-align-last: left;
     order: -1;
     &__link {

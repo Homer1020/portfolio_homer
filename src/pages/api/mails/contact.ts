@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro"
 import { Resend } from "resend"
 import { CONTACT_SUBJECTS } from "../../../data/contactSubjects"
+import { verifyTurnstile, getClientIp } from "../../../utils/turnstile"
 
 type Errors = {
   fullname: string[]
@@ -48,30 +49,14 @@ export const POST: APIRoute = async ({ request }) => {
         status: 400
       })
     }
-    // Captcha (Cloudflare Turnstile). Si no hay secret configurado se omite la verificación.
-    const turnstileSecret = import.meta.env.TURNSTILE_SECRET_KEY
-    if (turnstileSecret) {
-      let captchaOk = false
-      if (typeof captchaToken === 'string' && captchaToken) {
-        const verifyBody = new URLSearchParams({ secret: turnstileSecret, response: captchaToken })
-        const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-        if (ip) verifyBody.set('remoteip', ip)
-        const verifyRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-          method: 'POST',
-          body: verifyBody,
-        })
-        captchaOk = !!(await verifyRes.json()).success
-      }
-      if (!captchaOk) {
-        return new Response(JSON.stringify({
-          ok: false,
-          message: 'Verifica el captcha e inténtalo de nuevo'
-        }), {
-          status: 400
-        })
-      }
-    } else {
-      console.warn('TURNSTILE_SECRET_KEY no configurado: captcha sin verificar')
+    // Captcha (Cloudflare Turnstile)
+    if (!(await verifyTurnstile(captchaToken, getClientIp(request)))) {
+      return new Response(JSON.stringify({
+        ok: false,
+        message: 'Verifica el captcha e inténtalo de nuevo'
+      }), {
+        status: 400
+      })
     }
 
     const resend = new Resend(import.meta.env.RESEND_API_KEY)

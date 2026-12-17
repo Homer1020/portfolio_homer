@@ -1,6 +1,7 @@
 // src/pages/api/auth/signin.ts
 import type { APIRoute } from "astro";
 import { getAuth } from "firebase-admin/auth";
+import { verifyTurnstile, getClientIp } from "../../../utils/turnstile";
 import { app } from "../../../config/firebase-server"; // Asegúrate de tener la configuración de Firebase Admin
 
 export const POST: APIRoute = async ({ request, cookies }) => {
@@ -10,6 +11,14 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
     if (!idToken) {
         return new Response("No token provided", { status: 401 });
+    }
+
+    const captchaOk = await verifyTurnstile(
+        request.headers.get("X-Turnstile-Token"),
+        getClientIp(request)
+    );
+    if (!captchaOk) {
+        return new Response("Captcha inválido", { status: 400 });
     }
 
     try {
