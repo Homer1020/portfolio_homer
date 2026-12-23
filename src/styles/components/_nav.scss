@@ -13,7 +13,9 @@
   width: auto;
   padding: 0 1rem;
   text-align: center;
-  @include theme.theme-property('background-color', 'fixedHeaderBg');
+  @media (max-width: 992px) {
+    @include theme.theme-property('background-color', 'fixedHeaderBg');
+  }
   box-shadow: 0 8px 12px -6px rgba(0, 0, 0, .08);
   &__link {
     @include theme.theme-property('color', 'navLink');
